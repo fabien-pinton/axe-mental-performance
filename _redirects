@@ -1,0 +1,7 @@
+# /F/ et /f/ servent toujours la page actuelle du dossier F.
+# Netlify traite majuscules et minuscules comme une seule adresse, et
+# l'adresse en minuscule servait encore l'ancienne page qui redirigeait
+# vers flash.html. Ces lignes affichent la bonne page (code 200, sans
+# redirection) quelle que soit la casse tapee ou scannee.
+/f      /F/index.html  200!
+/f/     /F/index.html  200!
