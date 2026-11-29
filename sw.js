@@ -16,9 +16,9 @@
 
    Les pages passent par le réseau d'abord : une mise à jour arrive dès l'ouverture
    suivante. Pour forcer aussi le rafraîchissement des scripts et des images, changer
-   le numéro de CACHE ci-dessous (v4 depuis le 29 novembre 2026 : bilan des 3 mois).
+   le numéro de CACHE ci-dessous (v5 depuis le 29 novembre 2026 : bilan des 3 mois).
    ===================================================================================== */
-var CACHE = 'axe-flash-v4';
+var CACHE = 'axe-flash-v5';
 
 var FICHIERS = [
   '/flash.html',

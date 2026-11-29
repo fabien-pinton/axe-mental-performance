@@ -55,6 +55,31 @@
     document.body.insertBefore(b, document.body.firstChild);
   }
 
+  /* Le bilan ne repasse pas par l'inscription : sa fiche (prénom, âge, jours, niveau)
+     est reprise de son dernier diagnostic, et on l'emmène directement aux questions.
+     C'est le même chemin que la page prend déjà quand un ancien diagnostic est illisible. */
+  function versDiagnostic(r) {
+    try {
+      var p = typeof r.profil === 'string' ? JSON.parse(r.profil) : (r.profil || {});
+      if (p.prenom) state.prenom = p.prenom;
+      if (typeof p.age !== 'undefined') state.age = p.age;
+      if (p.naissance) state.naissance = p.naissance;
+      if (p.niveau) state.level = p.niveau;
+      if (Array.isArray(p.jours) && 'trainingDays' in state) state.trainingDays = p.jours;
+      else if (typeof p.jours === 'number' && typeof joursParDefaut === 'function' && 'trainingDays' in state)
+        state.trainingDays = joursParDefaut(p.jours);
+      if (typeof p.salle !== 'undefined' && 'gym' in state) state.gym = p.salle;
+      if (r.mois) state.month = r.mois;
+      var champ = document.getElementById('prenomRider');
+      if (champ) champ.value = state.prenom || '';
+      if (typeof rebuildSportContent === 'function') rebuildSportContent();
+      go('diag');
+    } catch (e) {
+      try { go('profil'); } catch (e2) {}
+    }
+    window.scrollTo(0, 0);
+  }
+
   function accueil(r) {
     var prenom = prenomDe(r);
     var depuis = dateLongue(r.date_diag);
@@ -91,8 +116,14 @@
       d.remove();
       document.documentElement.style.overflow = '';
       bandeau(depuis);
-      window.scrollTo(0, 0);
+      versDiagnostic(r);
     };
+    // si le sportif revient sur l'écran d'accueil, il n'y lit pas « inscription »
+    var btn = document.querySelector('#hero .cta-row .btn');
+    if (btn) {
+      btn.textContent = 'Commencer mon bilan';
+      btn.onclick = function () { versDiagnostic(r); };
+    }
   }
 
   var essais = 0;
