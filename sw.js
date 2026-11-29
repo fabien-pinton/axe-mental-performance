@@ -14,10 +14,11 @@
    pires que pas de données. Le scan non parti est gardé par la page elle-même, dans
    sa file d'attente, et repart quand le signal revient.
 
-   POUR PUBLIER UNE MISE À JOUR : changer le numéro de CACHE ci-dessous. Sans ça, les
-   téléphones qui ont déjà la page garderont l'ancienne version pendant un bon moment.
+   Les pages passent par le réseau d'abord : une mise à jour arrive dès l'ouverture
+   suivante. Pour forcer aussi le rafraîchissement des scripts et des images, changer
+   le numéro de CACHE ci-dessous (v4 depuis le 29 novembre 2026 : bilan des 3 mois).
    ===================================================================================== */
-var CACHE = 'axe-flash-v3';
+var CACHE = 'axe-flash-v4';
 
 var FICHIERS = [
   '/flash.html',
@@ -60,6 +61,29 @@ self.addEventListener('fetch', function(e){
   /* Les données restent toujours fraîches ou absentes, jamais périmées. */
   if(u.hostname.indexOf('supabase.co') >= 0) return;
 
+  /* LES PAGES (protocole, Flash, accueil) : le réseau d'abord.
+     Avec du réseau, le sportif a toujours la dernière version : une mise à jour
+     publiée le matin est là dès l'ouverture suivante. Sans réseau, on sert la
+     dernière copie gardée, pour que la page s'ouvre quand même au bord de la piste. */
+  if(r.mode === 'navigate'){
+    e.respondWith(
+      fetch(r).then(function(rep){
+        if(rep && rep.status === 200){
+          var copie = rep.clone();
+          caches.open(CACHE).then(function(c){ c.put(r, copie); });
+        }
+        return rep;
+      }).catch(function(){
+        return caches.match(r, {ignoreSearch:true}).then(function(hit){
+          return hit || caches.match('/flash.html');
+        });
+      })
+    );
+    return;
+  }
+
+  /* LE RESTE (scripts, images, polices) : la copie gardée tout de suite, et on
+     rafraîchit derrière. Le sportif n'attend jamais le réseau pour une icône. */
   e.respondWith(
     caches.match(r).then(function(hit){
       var reseau = fetch(r).then(function(rep){
@@ -68,13 +92,7 @@ self.addEventListener('fetch', function(e){
           caches.open(CACHE).then(function(c){ c.put(r, copie); });
         }
         return rep;
-      }).catch(function(){
-        /* Hors ligne : la version en cache, ou à défaut le protocole lui-même,
-           pour qu'une adresse inconnue ne donne jamais une page blanche. */
-        return hit || (r.mode === 'navigate' ? caches.match('/flash.html') : undefined);
-      });
-      /* En cache, on sert tout de suite et on rafraîchit derrière : le sportif
-         n'attend jamais le réseau. */
+      }).catch(function(){ return hit; });
       return hit || reseau;
     })
   );
