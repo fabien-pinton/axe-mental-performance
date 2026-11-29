@@ -42,12 +42,24 @@ self.addEventListener('install', function(e){
 });
 
 self.addEventListener('activate', function(e){
+  var miseAJour = false;   // vrai si le téléphone avait une ancienne version
   e.waitUntil(
     caches.keys().then(function(noms){
       return Promise.all(noms.map(function(n){
-        return n === CACHE ? null : caches.delete(n);
+        if(n === CACHE) return null;
+        miseAJour = true;
+        return caches.delete(n);
       }));
     }).then(function(){ return self.clients.claim(); })
+      .then(function(){
+        /* Le téléphone affichait encore l'ancienne copie de la page : on la recharge
+           une seule fois, tout de suite, pour qu'il n'ait pas à rouvrir l'application.
+           Ça n'arrive qu'au changement de version, jamais à l'usage normal. */
+        if(!miseAJour) return;
+        return self.clients.matchAll({type:'window'}).then(function(fenetres){
+          fenetres.forEach(function(f){ try{ f.navigate(f.url); }catch(err){} });
+        });
+      })
   );
 });
 
