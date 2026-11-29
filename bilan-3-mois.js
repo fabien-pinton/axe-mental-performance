@@ -30,6 +30,14 @@
     if (p.length < 3) return '';
     return Number(p[2]) + ' ' + MOIS[Number(p[1]) - 1];
   }
+  function ecart(iso) {          // nombre de mois entiers depuis le dernier diagnostic (3 au minimum)
+    var p = String(iso || '').slice(0, 10).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var n = new Date();
+    var m = (n.getFullYear() - d.getFullYear()) * 12 + (n.getMonth() - d.getMonth());
+    if (n.getDate() < d.getDate()) m--;
+    return isNaN(m) || m < 3 ? 3 : m;
+  }
   function echappe(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -42,7 +50,7 @@
     b.id = 'axeBilanBandeau';
     b.style.cssText = 'position:sticky;top:0;z-index:9000;background:#C9A227;color:#0A0907;' +
       'font:600 14px/1.45 "DM Sans",system-ui,sans-serif;text-align:center;padding:11px 16px';
-    b.textContent = 'Bilan des 3 mois · on compare avec ton diagnostic du ' + depuis +
+    b.textContent = 'Bilan des 3 mois · on compare avec ton diagnostic' + (depuis ? ' du ' + depuis : '') +
       '. Ton programme revient juste après.';
     document.body.insertBefore(b, document.body.firstChild);
   }
@@ -61,11 +69,11 @@
       '<div style="font-size:11px;letter-spacing:.28em;color:#C9A227;font-weight:700">BILAN DES 3 MOIS</div>' +
       '<div style="font-family:\'Bebas Neue\',Impact,sans-serif;font-size:40px;line-height:1;' +
       'letter-spacing:.02em;margin:14px 0 18px">' +
-      (prenom ? echappe(prenom.toUpperCase()) + ', ÇA FAIT<br>' : 'ÇA FAIT<br>') +
-      '3 MOIS QUE TU AS COMMENCÉ.</div>' +
+      (prenom ? echappe(prenom.toUpperCase()) + ',<br>' : '') +
+      'C\'EST L\'HEURE DE TON BILAN.</div>' +
       '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 14px">' +
-      'Ce n\'est pas une erreur : c\'est ton bilan. Tu refais le diagnostic pour voir ce qui a bougé ' +
-      (depuis ? 'depuis le ' + echappe(depuis) + '.' : 'depuis le début.') + '</p>' +
+      'Ce n\'est pas une erreur. Ça fait ' + ecart(r.date_diag) + ' mois depuis ton diagnostic' +
+      (depuis ? ' du ' + echappe(depuis) : '') + ' : tu le refais pour voir ce qui a bougé.</p>' +
       '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 14px">' +
       '<b style="color:#E8E2D8">Rien n\'est perdu.</b> Ton rituel, tes séances, ta routine ' +
       'd\'avant-départ et tes notes sont gardés.</p>' +
