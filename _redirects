@@ -1,7 +1,46 @@
-# /F/ et /f/ servent toujours la page actuelle du dossier F.
-# Netlify traite majuscules et minuscules comme une seule adresse, et
-# l'adresse en minuscule servait encore l'ancienne page qui redirigeait
-# vers flash.html. Ces lignes affichent la bonne page (code 200, sans
-# redirection) quelle que soit la casse tapee ou scannee.
+# Pages retirées le 27 novembre 2026.
+# Une redirection 301 dit à Google que la page a déménagé pour de bon :
+# il transfère ce qu'elle avait gagné vers la nouvelle adresse, et un
+# visiteur qui arrive par un ancien lien ne tombe jamais sur une erreur.
+# Chaque page figure deux fois, avec et sans .html, parce que Netlify
+# sert les deux formes.
+
+# /F/ et /f/ servent toujours la page actuelle du dossier F
+# (Netlify confond majuscules et minuscules).
 /f      /F/index.html  200!
 /f/     /F/index.html  200!
+
+# Les guides BMX vers l'accueil
+/preparation-mentale-bmx-race.html                 /  301!
+/preparation-mentale-bmx-race                      /  301!
+/preparation-mentale-bmx-race-par-age.html         /  301!
+/preparation-mentale-bmx-race-par-age              /  301!
+/pourquoi-pilote-perd-ses-moyens-en-course.html    /  301!
+/pourquoi-pilote-perd-ses-moyens-en-course         /  301!
+/pression-regard-parents-pilotes-bmx.html          /  301!
+/pression-regard-parents-pilotes-bmx               /  301!
+/trac-avant-le-depart-bmx-race.html                /  301!
+/trac-avant-le-depart-bmx-race                     /  301!
+/routine-10-minutes-avant-depart-bmx.html          /  301!
+/routine-10-minutes-avant-depart-bmx               /  301!
+/confiance-apres-chute-bmx.html                    /  301!
+/confiance-apres-chute-bmx                         /  301!
+
+# Les anciens programmes vers la page des trois accès
+/profil-hyperstresse.html                          /rejoindre.html  301!
+/profil-hyperstresse                               /rejoindre.html  301!
+/profil-sans-confiance.html                        /rejoindre.html  301!
+/profil-sans-confiance                             /rejoindre.html  301!
+/demarrer.html                                     /rejoindre.html  301!
+/demarrer                                          /rejoindre.html  301!
+
+# Pages retirées le 30 novembre 2026 (outil interne et pages personnelles)
+/calendrier.html                                   /  301!
+/calendrier                                        /  301!
+/fabien-linda.html                                 /  301!
+/fabien-linda                                      /  301!
+/salon.html                                        /  301!
+/salon                                             /  301!
+
+# L'ancienne icône FLASH (supprimée) : on renvoie vers la porte du scan
+/manifest-flash.webmanifest                        /F/  301!

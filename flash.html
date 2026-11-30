@@ -6,14 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <title>Protocole Flash · AXE</title>
-<link rel="apple-touch-icon" href="/axe-flash-192.png">
-<link rel="manifest" href="/manifest-flash.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<!-- Le nom affiche sous l'icone, une fois posee sur l'ecran d'accueil.
-     iOS lit cette balise, Android lit short_name dans le manifeste. -->
-<meta name="apple-mobile-web-app-title" content="FLASH">
-<meta name="application-name" content="FLASH">
+<link rel="icon" href="/axe-flash-192.png">
+<!-- Plus de manifeste ni d'icône d'écran d'accueil depuis le 30 novembre 2026 :
+     on entre dans le Flash uniquement en scannant l'étiquette de la gourde. -->
 <style>
 :root{
   --noir:#000; --carte:#15130F; --carte2:#1C1915;
@@ -104,6 +99,10 @@ input.code{text-align:center;letter-spacing:.14em;font-size:20px;text-transform:
 /* =====================================================================================
    Trois règles commandent cette page.
 
+   0. ON N'ENTRE QU'EN SCANNANT L'ÉTIQUETTE. Le QR mène à /F/, qui marque l'onglet
+      (sessionStorage) avant d'ouvrir cette page. Sans cette marque, ou si elle a plus
+      de deux heures, la page demande de scanner la gourde. Il n'y a plus d'icône à
+      poser : la gourde est la seule porte.
    1. LE PROTOCOLE NE DÉPEND JAMAIS DU RÉSEAU. Un sportif au bord d'une piste n'a pas
       de barres. La page entière est mise en cache par le service worker au premier
       scan, celui tranquille à la maison. Ensuite elle s'ouvre hors ligne, et le scan
@@ -284,44 +283,44 @@ function ecranFait(code){
     '<h1>C’est activé.</h1>'
   + '<p class="sous">Ton code est <b style="color:var(--or)">' + esc(code) + '</b>. '
   + 'Note-le quelque part, une fois, et oublie-le : ce téléphone s’en souvient.</p>'
-  + '<div class="perso" style="margin-top:20px">Il reste une chose \u00E0 faire, une seule, '
-  + 'et tu ne t\u2019en occuperas plus jamais.</div>'
-  + '<button class="btn or" id="go">La derni\u00E8re \u00E9tape</button>';
-  document.getElementById('go').onclick=function(){ ecranInstaller(); };
+  + '<div class="perso" style="margin-top:20px">La prochaine fois, tu scannes l\u2019\u00E9tiquette '
+  + 'de ta gourde, et tu arrives directement ici. C\u2019est la seule porte d\u2019entr\u00E9e.</div>'
+  + '<button class="btn or" id="go">Commencer</button>';
+  document.getElementById('go').onclick=function(){ ecranEcrire(); };
   pied();
 }
 
-/* ---------------------------------------------------------------- écran : l'icône
-   Le QR imprimé sur la gourde encode une adresse sans « https:// » devant. Un
-   iPhone la lit comme du texte et propose une recherche au lieu d'ouvrir la page.
-   Ça ne se corrige pas depuis ici : la décision se prend dans le téléphone, avant
-   le moindre appel au serveur. L'icône contourne le problème, et elle est de
-   toute façon plus rapide qu'un scan. */
-function posee(){
+/* ---------------------------------------------------------------- la porte : le scan
+   Le Flash ne s'ouvre qu'après un passage par /F/, c'est-à-dire un scan de
+   l'étiquette. La marque vit dans l'onglet (sessionStorage) et vaut deux heures :
+   assez pour une séance, pas assez pour garder un onglet ouvert comme une appli. */
+var VALIDITE_SCAN = 2*60*60*1000;
+function scanValide(){
+  try{
+    var t=parseInt(sessionStorage.getItem('axe_flash_scan')||'0',10);
+    return t>0 && (Date.now()-t) < VALIDITE_SCAN;
+  }catch(e){ return false; }
+}
+function horsAppli(){
   return (window.navigator.standalone === true) ||
          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 }
-function ecranInstaller(){
-  if(posee()){ ecranEcrire(); return; }
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  var geste = ios
-    ? 'Touche le bouton <b>Partager</b> en bas de ton \u00E9cran, celui avec la fl\u00E8che '
-      + 'qui monte. Fais d\u00E9filer, puis touche <b>Sur l\u2019\u00E9cran d\u2019accueil</b>.'
-    : 'Touche les <b>trois points</b> en haut \u00E0 droite de ton navigateur, '
-      + 'puis <b>Ajouter \u00E0 l\u2019\u00E9cran d\u2019accueil</b>.';
+function ecranScanne(){
   vue.innerHTML =
-    '<h1>Pose-moi sur ton \u00E9cran d\u2019accueil.</h1>'
-  + '<p class="sous">C\u2019est comme \u00E7a que tu reviendras, le jour de la comp\u00E9tition. '
-  + 'Un appui et tu es dedans, sans appareil photo \u00E0 sortir et sans r\u00E9seau \u00E0 chercher.</p>'
-  + '<div class="perso" style="margin-top:20px">' + geste + '</div>'
-  + '<div class="perso" style="margin-top:12px">L\u2019ic\u00F4ne AXE se posera avec tes applis. '
-  + 'Ta gourde, elle, reste ton rappel\u00A0: quand tu la vois, tu sais que c\u2019est l\u00E0.</div>'
-  + '<button class="btn or" id="ok">C\u2019est fait</button>'
-  + '<button class="btn vide" id="plus">Plus tard</button>';
-  document.getElementById('ok').onclick   = ecranEcrire;
-  document.getElementById('plus').onclick = ecranEcrire;
-  pied();
+    '<h1>Scanne ta gourde.</h1>'
+  + '<p class="sous">Le Protocole Flash s\u2019ouvre uniquement en scannant l\u2019\u00E9tiquette '
+  + 'de ta gourde avec l\u2019appareil photo de ton t\u00E9l\u00E9phone. C\u2019est elle, ta porte d\u2019entr\u00E9e.</p>'
+  + (horsAppli()
+      ? '<div class="perso" style="margin-top:20px">L\u2019ic\u00F4ne FLASH n\u2019est plus utilis\u00E9e\u00A0: '
+        + 'tu peux la supprimer de ton \u00E9cran d\u2019accueil. Ton code reste enregistr\u00E9, '
+        + 'tu n\u2019auras rien \u00E0 retaper.</div>'
+      : '')
+  + '<div class="perso" style="margin-top:12px">Pas encore de gourde\u00A0? '
+  + '<a href="/blocage-flash.html" style="color:var(--or)">D\u00E9couvre le Protocole Flash</a>.</div>';
+  document.getElementById('pied').innerHTML='Une question&nbsp;? f.pinton@outlook.fr';
 }
+/* Gardé pour un ancien bouton éventuel : il n'y a plus d'étape d'installation. */
+function ecranInstaller(){ ecranEcrire(); }
 
 /* ---------------------------------------------------------------- écran : code connu */
 function ecranCode(titre,msg){
@@ -561,14 +560,7 @@ function fini(p){
 
 function pied(){
   var f=(lire(FILE)||[]).length;
-  /* Tant que l'icône n'est pas posée, on le rappelle une fois en bas : c'est le
-     seul chemin de retour qui ne dépende ni du scan ni du réseau. */
-  var rappel = (profil && typeof posee === 'function' && !posee())
-    ? '<br><button type="button" onclick="ecranInstaller()" style="background:none;'
-      + 'border:none;padding:0;margin-top:6px;color:var(--or);font:inherit;'
-      + 'text-decoration:underline;cursor:pointer">Pose l\u2019ic\u00F4ne sur ton '
-      + '\u00E9cran d\u2019accueil</button>'
-    : '';
+  var rappel = '';
   document.getElementById('pied').innerHTML = profil
     ? esc(profil.prenom||'') + (profil.sport?' · '+esc(profil.sport):'')
       + '<br>Fabien voit quand tu scannes, pas ce que tu écris.'
@@ -587,6 +579,12 @@ if('serviceWorker' in navigator){
 }
 
 (function(){
+  /* Pas de scan récent dans cet onglet : on demande de scanner la gourde. Les scans
+     restés en file d'attente partent quand même. */
+  if(!scanValide()){ ecranScanne(); vider(); return; }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible' && !scanValide()) ecranScanne();
+  });
   var c=lire('axe_flash_profil');
   if(c&&c.code){
     profil=c; ecranEcrire(); vider();

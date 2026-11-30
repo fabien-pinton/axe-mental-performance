@@ -16,18 +16,16 @@
 
    Les pages passent par le réseau d'abord : une mise à jour arrive dès l'ouverture
    suivante. Pour forcer aussi le rafraîchissement des scripts et des images, changer
-   le numéro de CACHE ci-dessous (v5 depuis le 29 novembre 2026 : bilan des 3 mois).
+   le numéro de CACHE ci-dessous (v6 depuis le 30 novembre 2026 : le Flash ne s'installe
+   plus en icône, on y entre uniquement en scannant l'étiquette de la gourde).
    ===================================================================================== */
-var CACHE = 'axe-flash-v5';
+var CACHE = 'axe-flash-v6';
 
 var FICHIERS = [
   '/flash.html',
   '/flash.js',
   '/F/',
-  '/manifest-flash.webmanifest',
   '/axe-flash-192.png',
-  '/axe-flash-512.png',
-  '/axe-flash-512-maskable.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
@@ -86,6 +84,9 @@ self.addEventListener('fetch', function(e){
         }
         return rep;
       }).catch(function(){
+        /* Le QR de l'étiquette ouvre « /F » : sans réseau, on sert la porte gardée en
+           cache, c'est elle qui ouvre le Flash. */
+        if(/^\/f\/?$/i.test(u.pathname)) return caches.match('/F/');
         return caches.match(r, {ignoreSearch:true}).then(function(hit){
           return hit || caches.match('/flash.html');
         });

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Le protocole parents AXE Mental Performance®</title>
-<meta name="description" content="Quatre semaines d'accompagnement pour les parents d'un jeune sportif de 6 à 10 ans en compétition.">
+<meta name="description" content="Quatre semaines d'accompagnement pour les parents d'un jeune sportif de 6 à 12 ans en compétition.">
 <meta name="theme-color" content="#FDFAF5">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="axe-32.png">
@@ -100,6 +100,31 @@ b,strong{font-weight:600}
 .qui p{margin-bottom:12px}
 .signature{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;margin-top:18px}
 
+/* ---- Protocole Flash, la gourde ---- */
+.flash{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:start;background:#fff;
+  border:1px solid rgba(26,22,18,.14);border-left:3px solid #1A1612;border-radius:8px;padding:24px;text-align:left}
+@media(max-width:600px){.flash{grid-template-columns:1fr;gap:16px}}
+.flash-photo{background:#fff;border:1px solid rgba(26,22,18,.08);border-radius:8px;padding:10px 8px 4px;text-align:center}
+.flash-photo img{display:block;width:100%;max-width:190px;height:auto;margin:0 auto}
+@media(max-width:600px){.flash-photo img{max-width:170px}}
+.flash-rang{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#1A1612}
+.flash-nom{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:27px;letter-spacing:.03em;line-height:1;margin:8px 0 6px;color:#1A1612}
+.flash-pour{font-size:14.5px;color:rgba(26,22,18,.62);line-height:1.55;margin:0 0 14px}
+.flash-prix{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 0;
+  border-top:1px dashed rgba(26,22,18,.14);border-bottom:1px dashed rgba(26,22,18,.14)}
+.flash-montant{font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;line-height:1;color:#A8852A}
+.flash-unite{font-size:13.5px;color:rgba(26,22,18,.6)}
+.flash ul{list-style:none;margin:12px 0 0;padding:0}
+.flash li{position:relative;padding:7px 0 7px 18px;font-size:14.5px;line-height:1.5;border-top:1px dashed rgba(26,22,18,.1)}
+.flash li:first-child{border-top:none}
+.flash li::before{content:'';position:absolute;left:2px;top:15px;width:5px;height:5px;border-radius:50%;background:#A8852A}
+.flash-btn{display:block;text-align:center;margin-top:16px;background:#1A1612;color:#FDFAF5!important;text-decoration:none;
+  font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:15px;padding:15px 16px;border-radius:5px;transition:.18s}
+.flash-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(26,22,18,.18)}
+.flash-plus{display:block;text-align:center;margin-top:11px;font-size:13.5px;color:#A8852A;font-weight:600;text-decoration:none}
+.flash-plus:hover{text-decoration:underline}
+.flash-note{font-size:12.5px;color:rgba(26,22,18,.6);text-align:center;margin-top:9px;line-height:1.5}
+
 footer{padding:34px 0 46px;text-align:center;font-size:12px;color:var(--dim);
   border-top:1px solid var(--line)}
 footer a{color:var(--dim)}
@@ -114,7 +139,7 @@ footer a{color:var(--dim)}
       <div class="lettres">AXE</div>
       <div class="sous">MENTAL PERFORMANCE®</div>
     </div>
-    <div class="eyebrow">Protocole parents · 6 à 10 ans</div>
+    <div class="eyebrow">Protocole parents · 6 à 12 ans</div>
     <h1>VOTRE ENFANT N'A PAS UN PROBLÈME MENTAL.<br>IL A SON ÂGE.</h1>
     <div class="lead">Et c'est précisément pour ça que ce qui va l'aider, à cet âge, ce n'est pas lui qu'on entraîne.</div>
   </div>
@@ -138,7 +163,7 @@ footer a{color:var(--dim)}
   <section>
     <h2>CE QUI SE PASSE VRAIMENT</h2>
 
-    <p>Entre 6 et 10 ans, la capacité à encaisser une déception et à repartir n'est pas encore construite. Elle se met en place progressivement, jusqu'à l'adolescence. De la même façon, un enfant de cet âge perçoit parfaitement qu'un moment compte, bien avant de savoir quoi faire de ce que ça déclenche en lui.</p>
+    <p>Entre 6 et 12 ans, la capacité à encaisser une déception et à repartir n'est pas encore construite. Elle se met en place progressivement, jusqu'à l'adolescence. De la même façon, un enfant de cet âge perçoit parfaitement qu'un moment compte, bien avant de savoir quoi faire de ce que ça déclenche en lui.</p>
 
     <p>Un enfant de sept ans qui pleure après une mauvaise sortie, ou qui panique quand l'enjeu monte, fait donc exactement ce que fait un enfant de sept ans.</p>
 
@@ -158,7 +183,7 @@ footer a{color:var(--dim)}
       <p style="margin-bottom:0"><b>C'est vous qui êtes accompagné.</b> Pendant quatre semaines, on travaille votre façon d'être présent dans quatre moments très précis. C'est le seul levier qui fonctionne vraiment à cet âge, et c'est celui dont personne ne parle.</p>
     </div>
 
-    <p>Un protocole mental construit pour l'enfant lui-même, ça existe chez moi aussi. Mais à partir de dix ans, pas avant. Avant, ce serait lui vendre une autonomie qu'il n'a pas encore.</p>
+    <p>Un protocole mental construit pour l'enfant lui-même, ça existe chez moi aussi. Mais à partir de douze ans, pas avant. Avant, ce serait lui vendre une autonomie qu'il n'a pas encore.</p>
   </section>
 
   <section>
@@ -224,8 +249,8 @@ footer a{color:var(--dim)}
     <div class="q"><b>Il n'y a aucune compétition prévue ce mois-ci.</b>
       <p>Ce n'est pas un problème. Les quatre comportements ne sont pas des comportements de compétition : ce sont des comportements face à la déception et à l'enjeu. Chaque semaine vous propose trois occasions, à l'entraînement, en compétition ou à la maison. Une seule suffit pour avancer. Et c'est même l'ordre correct : on installe un réflexe là où il n'y a rien en jeu, et la compétition devient l'examen.</p></div>
 
-    <div class="q"><b>Mon enfant a 12 ans, 14 ans.</b>
-      <p>Alors ce protocole-ci n'est pas le bon. À partir de dix ans, c'est lui qu'on accompagne, directement, avec son propre protocole. Écrivez-moi, je vous dirai ce qui correspond.</p></div>
+    <div class="q"><b>Mon enfant a 13 ans, 15 ans.</b>
+      <p>Alors ce protocole-ci n'est pas le bon. Après douze ans, c'est lui qu'on accompagne, directement, avec son propre protocole. Écrivez-moi, je vous dirai ce qui correspond.</p></div>
 
     <div class="q"><b>Je n'ai pas beaucoup de temps.</b>
       <p>Vous n'avez rien à ajouter à votre semaine. On ne vous demande pas de faire quelque chose en plus, on change ce que vous faites déjà dans des moments où vous êtes de toute façon présent. La lecture, c'est dix minutes par semaine.</p></div>
@@ -255,9 +280,32 @@ footer a{color:var(--dim)}
       je réponds personnellement.</div>
   </section>
 
+  <section id="gourde">
+    <h2>ET QUAND IL SERA SEUL</h2>
+    <p style="color:var(--dim);font-size:15.5px">Ce protocole-ci, c'est pour vous. Mais il viendra un âge où il sera seul sur la ligne, sans vous à côté. Pour ce moment-là, il existe une gourde. Elle se prend à partir de 8 ans environ, avec un parent à côté au début, et c'est autour de 10 ans qu'il l'utilise vraiment seul. Elle convient aussi à un grand frère ou une grande sœur qui fait de la compétition.</p>
+    <div class="flash" id="flash">
+      <div class="flash-photo"><img src="gourde-axe.png" width="388" height="466" loading="lazy" alt="La gourde AXE : une gourde de sport blanche, avec le QR code du Protocole Flash et le logo AXE doré imprimés dessus."></div>
+      <div>
+        <div class="flash-rang">La gourde · Tous sports · Dès 8 ans</div>
+        <div class="flash-nom">LE PROTOCOLE FLASH</div>
+        <p class="flash-pour">Une gourde de sport avec un QR code. Elle passe dans sa main cinq ou six fois dans la journée, exactement aux moments où ça bloque.</p>
+        <div class="flash-prix"><span class="flash-montant">29 €</span><span class="flash-unite">une seule fois · accès à vie</span></div>
+        <ul>
+          <li>La gourde AXE, avec le QR code et le logo imprimés dessus.</li>
+          <li>Il scanne, il dit ce qui bloque et à quel moment, il repart avec une ou deux actions chronométrées : respiration, mouvement, visualisation, parole.</li>
+          <li>Adapté à son sport, son âge et son niveau. Rien à installer, et ça marche sans réseau une fois activé.</li>
+        </ul>
+        <a class="flash-btn" data-sans-parrain href="https://buy.stripe.com/8x228qeOo76K4P33pk8IU0r">Je prends la gourde · 29 €</a>
+        <a class="flash-plus" href="blocage-flash-clair.html">Voir comment ça marche →</a>
+        <div class="flash-note">Code d'activation par email dès la commande. Livraison sous 21 jours, 14 jours pour changer d'avis.</div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     AXE Mental Performance® · Préparation mentale et physique du jeune sportif<br>
-    <a href="https://fabien-pinton.fr">fabien-pinton.fr</a>
+    <a href="https://fabien-pinton.fr">fabien-pinton.fr</a><br>
+    <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">CGV</a> · <a href="/confidentialite.html">Confidentialité</a>
   </footer>
 
 </div>

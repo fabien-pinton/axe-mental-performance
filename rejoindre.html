@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rejoindre · AXE Mental Performance®</title>
-<meta name="description" content="Préparation mentale et physique du jeune sportif, tous sports. Trois accès : protocole complet 89 €/mois, protocole mental 49 €/mois, protocole parents 120 € pour quatre semaines.">
+<meta name="description" content="Préparation mentale et physique du jeune sportif, tous sports. Trois accès : protocole complet 89 €/mois, protocole mental 49 €/mois, protocole parents 120 € pour quatre semaines. Et la gourde Protocole Flash, 29 € une seule fois.">
 <meta name="theme-color" content="#FDFAF5">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="axe-32.png">
@@ -263,6 +263,31 @@ body:not(.verrou) #portail{display:none}
 .reco a{font-weight:600;text-decoration:none;border-bottom:1px solid rgba(168,133,42,.5)}
 
 
+/* ---- Protocole Flash, la gourde ---- */
+.flash{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:start;background:#fff;
+  border:1px solid rgba(26,22,18,.14);border-left:3px solid #1A1612;border-radius:8px;padding:24px;text-align:left}
+@media(max-width:600px){.flash{grid-template-columns:1fr;gap:16px}}
+.flash-photo{background:#fff;border:1px solid rgba(26,22,18,.08);border-radius:8px;padding:10px 8px 4px;text-align:center}
+.flash-photo img{display:block;width:100%;max-width:190px;height:auto;margin:0 auto}
+@media(max-width:600px){.flash-photo img{max-width:170px}}
+.flash-rang{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#1A1612}
+.flash-nom{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:27px;letter-spacing:.03em;line-height:1;margin:8px 0 6px;color:#1A1612}
+.flash-pour{font-size:14.5px;color:rgba(26,22,18,.62);line-height:1.55;margin:0 0 14px}
+.flash-prix{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 0;
+  border-top:1px dashed rgba(26,22,18,.14);border-bottom:1px dashed rgba(26,22,18,.14)}
+.flash-montant{font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;line-height:1;color:#A8852A}
+.flash-unite{font-size:13.5px;color:rgba(26,22,18,.6)}
+.flash ul{list-style:none;margin:12px 0 0;padding:0}
+.flash li{position:relative;padding:7px 0 7px 18px;font-size:14.5px;line-height:1.5;border-top:1px dashed rgba(26,22,18,.1)}
+.flash li:first-child{border-top:none}
+.flash li::before{content:'';position:absolute;left:2px;top:15px;width:5px;height:5px;border-radius:50%;background:#A8852A}
+.flash-btn{display:block;text-align:center;margin-top:16px;background:#1A1612;color:#FDFAF5!important;text-decoration:none;
+  font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:15px;padding:15px 16px;border-radius:5px;transition:.18s}
+.flash-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(26,22,18,.18)}
+.flash-plus{display:block;text-align:center;margin-top:11px;font-size:13.5px;color:#A8852A;font-weight:600;text-decoration:none}
+.flash-plus:hover{text-decoration:underline}
+.flash-note{font-size:12.5px;color:rgba(26,22,18,.6);text-align:center;margin-top:9px;line-height:1.5}
+
 .disc{font-size:11.5px;color:var(--dim);max-width:60ch;margin:14px auto 0;font-style:italic;line-height:1.6}
 </style>
 </head>
@@ -487,6 +512,28 @@ body:not(.verrou) #portail{display:none}
     </div>
   </section>
 
+  <section id="gourde">
+    <h2>À CÔTÉ DES TROIS ACCÈS</h2>
+    <p style="color:var(--dim);font-size:15.5px">Pour le moment où personne ne peut intervenir : deux minutes avant d'y aller, ou juste après l'erreur. Il se prend seul, ou en plus d'un accès.</p>
+    <div class="flash" id="flash">
+      <div class="flash-photo"><img src="gourde-axe.png" width="388" height="466" loading="lazy" alt="La gourde AXE : une gourde de sport blanche, avec le QR code du Protocole Flash et le logo AXE doré imprimés dessus."></div>
+      <div>
+        <div class="flash-rang">La gourde · Tous sports · Dès 8 ans</div>
+        <div class="flash-nom">LE PROTOCOLE FLASH</div>
+        <p class="flash-pour">Une gourde de sport avec un QR code. Elle passe dans sa main cinq ou six fois dans la journée, exactement aux moments où ça bloque. Déjà accompagné par AXE ? Elle se relie à son protocole.</p>
+        <div class="flash-prix"><span class="flash-montant">29 €</span><span class="flash-unite">une seule fois · accès à vie</span></div>
+        <ul>
+          <li>La gourde AXE, avec le QR code et le logo imprimés dessus.</li>
+          <li>Il scanne, il dit ce qui bloque et à quel moment, il repart avec une ou deux actions chronométrées : respiration, mouvement, visualisation, parole.</li>
+          <li>Adapté à son sport, son âge et son niveau. Rien à installer, et ça marche sans réseau une fois activé.</li>
+        </ul>
+        <a class="flash-btn" data-sans-parrain href="https://buy.stripe.com/8x228qeOo76K4P33pk8IU0r">Je prends la gourde · 29 €</a>
+        <a class="flash-plus" href="blocage-flash-clair.html">Voir comment ça marche →</a>
+        <div class="flash-note">Code d'activation par email dès la commande. Livraison sous 21 jours, 14 jours pour changer d'avis.</div>
+      </div>
+    </div>
+  </section>
+
   <section>
     <h2>CE QUE LES TROIS ONT EN COMMUN</h2>
 
@@ -571,7 +618,8 @@ body:not(.verrou) #portail{display:none}
   <footer>
     AXE Mental Performance® · Préparation mentale et physique du jeune sportif, tous sports<br>
     <a href="https://fabien-pinton.fr">fabien-pinton.fr</a> · <a href="mailto:f.pinton@outlook.fr">f.pinton@outlook.fr</a>
-    <p class="disc">J'accompagne la préparation mentale, et physique selon l'accès choisi, du sportif et de sa famille. Mon accompagnement ne se substitue pas à une prise en charge médicale ou thérapeutique en cas de trouble de santé. Aucune promesse de résultat sportif n'est faite. Toute inscription et tout paiement sont réalisés par un adulte, sous sa responsabilité.</p>
+    <p class="disc">J'accompagne la préparation mentale, et physique selon l'accès choisi, du sportif et de sa famille. Mon accompagnement ne se substitue pas à une prise en charge médicale ou thérapeutique en cas de trouble de santé. Aucune promesse de résultat sportif n'est faite. Toute inscription et tout paiement sont réalisés par un adulte, sous sa responsabilité.</p><br>
+    <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">CGV</a> · <a href="/confidentialite.html">Confidentialité</a>
   </footer>
 
 </div>
@@ -749,6 +797,8 @@ function ptPrefill(email){
     }
     // le parrainage ne concerne pas le protocole parents : on reconnaît son bouton à son lien
     var estParents = a.closest('.offre') && a.closest('.offre').classList.contains('parents');
+    // la gourde non plus : son bouton porte data-sans-parrain
+    if(a.hasAttribute('data-sans-parrain')) estParents = true;
     if(ptParrain && !estParents && u.indexOf('client_reference_id') === -1){
       u += (u.indexOf('?') === -1 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(ptParrain);
     }
