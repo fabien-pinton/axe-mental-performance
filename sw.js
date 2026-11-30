@@ -25,7 +25,6 @@ var FICHIERS = [
   '/flash.html',
   '/flash.js',
   '/F/',
-  '/axe-flash-192.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 

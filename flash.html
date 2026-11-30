@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <title>Protocole Flash · AXE</title>
-<link rel="icon" href="/axe-flash-192.png">
+<link rel="icon" href="/favicon.ico">
 <!-- Plus de manifeste ni d'icône d'écran d'accueil depuis le 30 novembre 2026 :
      on entre dans le Flash uniquement en scannant l'étiquette de la gourde. -->
 <style>
@@ -233,6 +233,9 @@ function ecranActivation(msg){
 function ecranChoix(activation, info, msg){
   var sugg = String(info.prenom||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
              .toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);
+  /* Un prénom court (Léa, Tom, Noé) donnerait une suggestion de 3 lettres, refusée
+     juste en dessous : on la complète par l'âge, ou par l'année. */
+  if(sugg && sugg.length<4) sugg += String(info.age || new Date().getFullYear()).slice(-2);
   vue.innerHTML =
     '<h1>Choisis ton code</h1>'
   + '<p class="sous">C’est lui que tu retaperas si tu changes de téléphone. '
@@ -316,7 +319,7 @@ function ecranScanne(){
         + 'tu n\u2019auras rien \u00E0 retaper.</div>'
       : '')
   + '<div class="perso" style="margin-top:12px">Pas encore de gourde\u00A0? '
-  + '<a href="/blocage-flash.html" style="color:var(--or)">D\u00E9couvre le Protocole Flash</a>.</div>';
+  + '<a href="/blocage-flash-clair.html" style="color:var(--or)">D\u00E9couvre le Protocole Flash</a>.</div>';
   document.getElementById('pied').innerHTML='Une question&nbsp;? f.pinton@outlook.fr';
 }
 /* Gardé pour un ancien bouton éventuel : il n'y a plus d'étape d'installation. */

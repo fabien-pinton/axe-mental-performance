@@ -44,3 +44,7 @@
 
 # L'ancienne icône FLASH (supprimée) : on renvoie vers la porte du scan
 /manifest-flash.webmanifest                        /F/  301!
+
+# Une seule page de vente du Protocole Flash (30 novembre 2026)
+/blocage-flash.html                                /blocage-flash-clair.html  301!
+/blocage-flash                                     /blocage-flash-clair.html  301!
