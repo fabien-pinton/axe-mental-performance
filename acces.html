@@ -122,6 +122,26 @@ button:disabled{opacity:.5;cursor:default}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* LE BILAN DES 3 MOIS : à la fin des mois 3, 6, 9, 12…, dans la même fenêtre que le bilan
+   du mois (les 7 derniers jours), le sportif refait le diagnostic, puis son bilan du mois.
+   Une seule fois par trimestre : dès que le diagnostic date de ce mois-ci, c'est fait.
+   Le tout premier diagnostic, lui, se fait dès l'inscription. */
+function axeEtapeDuBilan(r){
+  if(!r || !r.date_diag) return 'diagnostic';
+  var m = Number(r.mois) || 0;
+  if(m > 0 && m % 3 === 0 && r.date_debut_mois){
+    var p = String(r.date_debut_mois).slice(0,10).split('-');
+    var debut = new Date(+p[0], +p[1]-1, +p[2]);
+    var fin = new Date(debut.getFullYear(), debut.getMonth()+1, 0);
+    var ouverture = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate()-6);
+    var a = new Date(); var auj = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var q = String(r.date_diag).slice(0,10).split('-');
+    var diag = new Date(+q[0], +q[1]-1, +q[2]);
+    if(auj >= ouverture && diag < debut) return 'diagnostic';
+  }
+  return 'programme';
+}
+
 // ====== CONFIG (clé publique anon, prévue pour être visible) ======
 const SUPABASE_URL = 'https://ilsxrdvxvnvlznjuevba.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc3hyZHZ4dm52bHpuanVldmJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NjI3MDMsImV4cCI6MjEwMjMzODcwM30.stJYjKv0bp2qwYk2iW2WxFjP3m8KXNbtZZc49zeuTDk';
@@ -318,17 +338,9 @@ async function verifier(){
 
       // ===== AIGUILLAGE : diagnostic ou programme ? =====
       // date_diag vide => jamais fait => diagnostic (1re connexion)
-      // date_diag > 3 mois => diagnostic obligatoire (rendez-vous trimestriel)
+      // fin des mois 3, 6, 9… (7 derniers jours) et diagnostic pas encore refait => diagnostic
       // sinon => accès direct au programme
-      let etape = 'programme';
-      if(!ligne.date_diag){
-        etape = 'diagnostic';
-      } else {
-        const dernier = new Date(ligne.date_diag);
-        const troisMois = new Date();
-        troisMois.setMonth(troisMois.getMonth() - 3);
-        if(dernier < troisMois){ etape = 'diagnostic'; }
-      }
+      let etape = axeEtapeDuBilan(ligne);
 
       if(etape === 'diagnostic'){
         msg.textContent = 'Accès validé. Direction ton diagnostic...';

@@ -1,7 +1,7 @@
 /* AXE · Le bilan des 3 mois, annoncé clairement
    ------------------------------------------------------------------
-   Quand le dernier diagnostic date de plus de 3 mois, la page renvoie le
-   sportif vers un nouveau diagnostic. Sans explication, ça ressemble à une
+   À la fin des mois 3, 6, 9… (les 7 derniers jours du mois), la page renvoie le
+   sportif vers un nouveau diagnostic, puis vers son bilan du mois. Sans explication, ça ressemble à une
    première connexion et il croit avoir tout perdu. Ce script le lui dit :
    un écran d'accueil « Ton bilan des 3 mois », puis un bandeau qui reste en
    haut du diagnostic.
@@ -50,8 +50,7 @@
     b.id = 'axeBilanBandeau';
     b.style.cssText = 'position:sticky;top:0;z-index:9000;background:#C9A227;color:#0A0907;' +
       'font:600 14px/1.45 "DM Sans",system-ui,sans-serif;text-align:center;padding:11px 16px';
-    b.textContent = 'Bilan des 3 mois · on compare avec ton diagnostic' + (depuis ? ' du ' + depuis : '') +
-      '. Ton programme revient juste après.';
+    b.textContent = 'Bilan des 3 mois · étape 1 sur 2 : le diagnostic. Ensuite, ton bilan du mois.';
     document.body.insertBefore(b, document.body.firstChild);
   }
 
@@ -97,18 +96,21 @@
       (prenom ? echappe(prenom.toUpperCase()) + ',<br>' : '') +
       'C\'EST L\'HEURE DE TON BILAN.</div>' +
       '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 14px">' +
-      'Ce n\'est pas une erreur. Ça fait ' + ecart(r.date_diag) + ' mois depuis ton diagnostic' +
-      (depuis ? ' du ' + echappe(depuis) : '') + ' : tu le refais pour voir ce qui a bougé.</p>' +
+      'Ton mois ' + (Number(r.mois) || 3) + ' se termine. Deux étapes, une seule fois :</p>' +
+      '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 14px;text-align:left">' +
+      '<b style="color:#C9A227">1.</b> Le diagnostic, les mêmes questions qu\'au début' +
+      (depuis ? ' (le dernier date du ' + echappe(depuis) + ')' : '') + ', pour voir ce qui a bougé.<br>' +
+      '<b style="color:#C9A227">2.</b> Ton bilan du mois : ce qui a marché, ce qui bloque encore.</p>' +
       '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 14px">' +
       '<b style="color:#E8E2D8">Rien n\'est perdu.</b> Ton rituel, tes séances, ta routine ' +
       'd\'avant-départ et tes notes sont gardés.</p>' +
       '<p style="font-size:15.5px;line-height:1.6;color:rgba(232,226,216,.82);margin:0 0 24px">' +
-      'Réponds comme tu te sens aujourd\'hui, pas comme il y a 3 mois. Ton programme repart ' +
-      'ensuite, construit à partir de tes nouvelles réponses.</p>' +
+      'Réponds comme tu te sens aujourd\'hui, pas comme il y a 3 mois. Ton mois ' +
+      ((Number(r.mois) || 3) + 1) + ' se construit ensuite sur ces deux étapes.</p>' +
       '<button type="button" id="axeBilanGo" style="width:100%;padding:15px;border:none;border-radius:6px;' +
       'background:#C9A227;color:#0A0907;font:600 15.5px \'DM Sans\',system-ui,sans-serif;cursor:pointer">' +
       'Commencer mon bilan</button>' +
-      '<div style="margin-top:14px;font-size:12px;color:rgba(232,226,216,.45)">Quelques minutes, une seule fois.</div>' +
+      '<div style="margin-top:14px;font-size:12px;color:rgba(232,226,216,.45)">Une dizaine de minutes en tout.</div>' +
       '</div>';
     document.body.appendChild(d);
     document.documentElement.style.overflow = 'hidden';
@@ -116,6 +118,7 @@
       d.remove();
       document.documentElement.style.overflow = '';
       bandeau(depuis);
+      versBilanDuMois();
       versDiagnostic(r);
     };
     // si le sportif revient sur l'écran d'accueil, il n'y lit pas « inscription »
@@ -123,6 +126,31 @@
     if (btn) {
       btn.textContent = 'Commencer mon bilan';
       btn.onclick = function () { versDiagnostic(r); };
+    }
+  }
+
+  /* Étape 2 : le diagnostic enregistré, on l'emmène directement à son bilan du mois.
+     Sans ça, il croit avoir tout fini et son mois suivant ne s'ouvre pas. */
+  function versBilanDuMois(){
+    var avant = window.ouvrirApresDiagnostic;
+    if(typeof avant !== 'function' || avant.__axeBilan) return;
+    var apres = function(){
+      try{ if(typeof buildProgram === 'function') buildProgram(); }catch(e){}
+      var b = document.getElementById('axeBilanBandeau');
+      if(b) b.textContent = 'Bilan des 3 mois · étape 2 sur 2 : ton bilan du mois. C\'est lui qui ouvre ton mois suivant.';
+      try{
+        if(typeof rapportOuvert === 'function' && rapportOuvert()){ go('report'); window.scrollTo(0,0); return; }
+      }catch(e){}
+      if(b) b.remove();
+    };
+    apres.__axeBilan = true;
+    window.ouvrirApresDiagnostic = apres;
+    // le bilan du mois envoyé, les deux étapes sont faites : le bandeau s'en va
+    var envoi = window.submitReport;
+    if(typeof envoi === 'function' && !envoi.__axeBilan){
+      var fin = function(){ var b = document.getElementById('axeBilanBandeau'); if(b) b.remove(); return envoi.apply(this, arguments); };
+      fin.__axeBilan = true;
+      window.submitReport = fin;
     }
   }
 

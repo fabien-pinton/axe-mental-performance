@@ -207,6 +207,19 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .str-line .pill.sens{background:rgba(93,111,74,.16);color:var(--parent)}
 .str-line .pill.depart{background:rgba(168,133,42,.16);color:var(--gold)}
 .depart-why{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--dim);margin-top:6px;padding-left:2px}
+/* ===== le mental expliqué simplement (axe-mental-clair.js) ===== */
+.clair .cl-bloc{padding:12px 0;border-top:1px solid var(--line)}
+.clair .cl-bloc:first-of-type{border-top:none;padding-top:6px}
+.clair .cl-bloc h4{font-size:16px;font-weight:600;margin:8px 0 4px;line-height:1.35}
+.clair .cl-bloc p{font-size:14.5px;line-height:1.6;margin:6px 0 0;color:var(--ink)}
+.clair .cl-bloc p b{font-weight:600}
+.clair .cl-src{font-size:12.5px!important;color:var(--dim)!important;font-style:italic}
+.ex-clair{margin:12px 0 4px;border:1px solid var(--line);border-radius:4px;padding:0 14px;background:rgba(255,255,255,.5)}
+.ex-clair summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600;color:var(--mental,var(--ink));list-style:none}
+.ex-clair summary::-webkit-details-marker{display:none}
+.ex-clair summary::before{content:'＋ '}
+.ex-clair[open] summary::before{content:'－ '}
+.ex-clair p{font-size:14px;line-height:1.6;margin:0 0 10px}
 .streak-banner{display:none;align-items:center;gap:16px;border:1.5px solid var(--gold);border-radius:6px;padding:14px 20px;margin-bottom:22px;background:rgba(168,133,42,.06);cursor:pointer;transition:.2s var(--ease)}
 .streak-banner:hover{transform:translateY(-2px);border-color:var(--gold-soft)}
 .streak-banner .streak-flame{flex-shrink:0;line-height:1;transition:font-size .3s var(--ease)}
@@ -670,6 +683,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
 <script src="vocal.js"></script>
 <script src="briques.js"></script>
 <script src="rdv.js"></script>
+<script src="axe-mental-clair.js"></script>
 </head>
 <body>
 
@@ -1334,18 +1348,12 @@ async function axeInit(){
         state.startDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       }
       axePremiereFois = !r.date_diag;   // premier diagnostic de sa vie : il verra la video d'accueil
-      if(!axeEtape){
-        // etape absente de l'adresse : recalcul local, meme regle que acces.html
-        // (date_diag vide => diagnostic ; date_diag > 3 mois => diagnostic ; sinon => programme)
-        if(!r.date_diag){
-          axeEtape = 'diagnostic';
-        } else {
-          const dernier = new Date(r.date_diag);
-          const troisMois = new Date();
-          troisMois.setMonth(troisMois.getMonth() - 3);
-          axeEtape = (dernier < troisMois) ? 'diagnostic' : 'programme';
-        }
-        console.log('[AXE] Étape recalculée localement (absente de l\'adresse) :', axeEtape);
+      if(axeEtape !== 'diagnostic'){
+        // l'étape se recalcule toujours sur les données fraîches de la base (même règle
+        // que acces.html) : diagnostic à l'inscription, puis à la fin des mois 3, 6, 9…
+        // Seul un ?etape=diagnostic explicite dans l'adresse force le diagnostic.
+        axeEtape = axeEtapeDuBilan(r);
+        console.log('[AXE] Étape calculée (mois ' + r.mois + ') :', axeEtape);
       }
       // Si le rider revient à son programme ET qu'un profil est enregistré : on le recharge
       if(axeEtape === 'programme' && r.profil){
@@ -1625,6 +1633,26 @@ function axeDoitVoirVideo(){
 }
 
 // appele a la fin du diagnostic
+/* LE BILAN DES 3 MOIS : à la fin des mois 3, 6, 9, 12…, dans la même fenêtre que le bilan
+   du mois (les 7 derniers jours), le sportif refait le diagnostic, puis son bilan du mois.
+   Une seule fois par trimestre : dès que le diagnostic date de ce mois-ci, c'est fait.
+   Le tout premier diagnostic, lui, se fait dès l'inscription. */
+function axeEtapeDuBilan(r){
+  if(!r || !r.date_diag) return 'diagnostic';
+  var m = Number(r.mois) || 0;
+  if(m > 0 && m % 3 === 0 && r.date_debut_mois){
+    var p = String(r.date_debut_mois).slice(0,10).split('-');
+    var debut = new Date(+p[0], +p[1]-1, +p[2]);
+    var fin = new Date(debut.getFullYear(), debut.getMonth()+1, 0);
+    var ouverture = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate()-6);
+    var a = new Date(); var auj = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var q = String(r.date_diag).slice(0,10).split('-');
+    var diag = new Date(+q[0], +q[1]-1, +q[2]);
+    if(auj >= ouverture && diag < debut) return 'diagnostic';
+  }
+  return 'programme';
+}
+
 function ouvrirApresDiagnostic(){
   if(axeDoitVoirVideo()){ montrerBienvenue(); }
   else { buildProgram(); }
@@ -2457,7 +2485,18 @@ function buildMentalPools(l, tier){
   ]},
   };
 }
-let mentalPools=buildMentalPools(SPORT_LEXICON.generique, 'ado');
+/* Titres et étapes dans les mots de tous les jours (voir axe-mental-clair.js) :
+   « Ta routine avant le coup d'envoi », « Étape 2 sur 3 · On teste sous pression ». */
+function clarifierPools(pools, l){
+  if(!window.AxeClair || !pools) return pools;
+  Object.keys(pools).forEach(function(cle){
+    pools[cle].cle = cle;
+    pools[cle].title = AxeClair.titre(cle, l);
+    (pools[cle].niveaux || []).forEach(function(n, i){ n.lvl = AxeClair.etape(i); });
+  });
+  return pools;
+}
+let mentalPools=clarifierPools(buildMentalPools(SPORT_LEXICON.generique, 'ado'), SPORT_LEXICON.generique);
 
 /* ============ MISSIONS MENTALES HEBDOMADAIRES ============ */
 // L'exercice du mois (ci-dessus) fixe la compétence travaillée. Chaque semaine, il se traduit
@@ -2821,11 +2860,12 @@ function rebuildSportContent(){
   diagQuestions = buildDiagQuestions(l, tier);
   const faceAuxPairs = "face aux "+l.pairs.replace(/^les /,'');
   mentalFaibleLabels = {portillon:"la gestion de la pression "+l.auDepart,rumination:"la gestion des erreurs passées",confiance:"la confiance en soi "+faceAuxPairs,avantage:"le fait de tenir l'avantage jusqu'au bout"};
-  mentalFortLabels = {portillon:"la sérénité avant le départ",rumination:"le passage à autre chose après une erreur",confiance:"la lucidité et la confiance en "+l.jourMot,avantage:"la capacité à finir ce qui est engagé"};
+  mentalFortLabels = {portillon:"la sérénité avant "+l.gateNom,rumination:"le passage à autre chose après une erreur",confiance:"la lucidité et la confiance en "+l.jourMot,avantage:"la capacité à finir ce qui est engagé"};
   physFaibleLabels = {explosivite:"l'explosivité "+l.auDepartCourt,force:"la force dans les jambes",stabilite:"le gainage et la stabilité",vitesse:"la vitesse et l'endurance de fin de "+l.jourMot};
   physFortLabels = {explosivite:"la percussion "+l.auDemarrageCourt,force:"la puissance dans les jambes",stabilite:"la stabilité "+l.stabiliteContexte,vitesse:"la vivacité en fin de "+l.jourMot};
-  mentalPools = buildMentalPools(l, tier);
+  mentalPools = clarifierPools(buildMentalPools(l, tier), l);
   mentalMissions = buildMentalMissions(l, tier);
+  if(window.AxeClair){ AxeClair.adapterMissions(mentalMissions, l, state.sport); AxeClair.sportiser(l, state.sport); }
   if(window.AxeBriques) mentalBriques = AxeBriques.table(l, tier);
   physPool = buildPhysPool(l);
   parentPool = buildParentPool(l);
@@ -2922,7 +2962,7 @@ function firstOfNextMonth(d){
   return new Date(d.getFullYear(), d.getMonth()+1, 1);
 }
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
-function fmtDate(d){return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});}
+function fmtDate(d){return d ? d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}) : '';}
 // date d'ouverture de la semaine w (1, 2, 3, ... — pas de plafond fixe) du mois en cours,
 // calée sur le vrai calendrier (lundi à dimanche) et pas sur un simple compte de 7 jours
 // depuis le 1er : si le mois démarre un mardi par exemple, la semaine 1 ne dure que jusqu'au
@@ -3830,7 +3870,7 @@ function pickMental(){
   const pool=mentalPools[blocageKey()];
   const niv=Math.min(state.month-1, pool.niveaux.length-1);
   const n=pool.niveaux[niv];
-  return {title:pool.title, lvl:n.lvl, desc:n.desc};
+  return {title:pool.title, lvl:n.lvl, desc:n.desc, cle:blocageKey()};
 }
 // numéro du préparateur pour le contact WhatsApp (format international, sans + ni espaces)
 const WA_NUMBER='33772289457';
@@ -3838,35 +3878,50 @@ const WA_NUMBER='33772289457';
 // chaque pilote/parent de gérer ou résilier son abonnement lui-même. Colle-le ici
 // une fois activé côté Stripe. Tant qu'il n'est pas rempli, le bouton reste masqué.
 const LIEN_PORTAIL_ABONNEMENT='https://billing.stripe.com/p/login/fZudR85dO76KftHcZU8IU00';
+/* ============ CE QUE TON DIAGNOSTIC A MONTRÉ, EN CLAIR ============
+   Avant : « Point fort : la lucidité · À travailler : la gestion des erreurs passées ·
+   Œil directeur : gauche · Canal dominant : visuel ». Juste, mais personne ne savait
+   quoi en faire. Maintenant chaque résultat dit ce qu'il veut dire et ce qu'on en fait. */
+function cleForceMentale(){
+  const mScores=scoreAxis(state.mental,'mental');
+  const mOcc=tagOccasions('mental');
+  const mTop=topTag(mScores, MENTAL_ORDER, null, mOcc);
+  return mTop ? lowTag(mScores, ['portillon','rumination','confiance','avantage'], mTop, mOcc) : null;
+}
+function blocsMentalClair(){
+  if(!window.AxeClair) return '';
+  const l=L(), tier=ageTier(state.age), cle=blocageKey(), fort=cleForceMentale();
+  const e=AxeClair.explication(cle, l, tier);
+  const viaBilan = !!cleBlocageDuBilan();
+  let h='<div class="str-card m clair" style="grid-column:1 / -1">'
+    + '<div class="sc-axis">Ce que ton diagnostic a montré</div>';
+  if(fort && fort!==cle){
+    h+='<div class="cl-bloc"><span class="pill fort">Ta force</span><p>'+AxeClair.force(fort, l, tier)+'</p></div>';
+  }
+  h+='<div class="cl-bloc"><span class="pill faible">Ce qu\'on travaille</span>'
+    + '<h4>'+e.nom+'</h4><p>'+e.quoi+'</p>'
+    + '<p><b>Ce qu\'on fait · </b>'+AxeClair.titre(cle, l)+', un exercice qui avance chaque semaine. '+e.pourquoi+'</p>'
+    + '<p><b>Dans 3 mois · </b>'+e.objectif.replace(/^Au bout de 3 mois, /,'')+'</p>'
+    + '<p class="cl-src">'+(viaBilan ? 'C\'est ton dernier bilan du mois qui a montré que c\'est là que ça coince en ce moment.'
+                                     : 'C\'est ce qui ressort le plus nettement de tes réponses au diagnostic.')+'</p></div>'
+    + '</div>';
+  const lignes = AxeClair.sensoriel(analyseSensoriel(), l, tier);
+  h+='<div class="str-card se clair" style="grid-column:1 / -1"><div class="sc-axis">Comment tu captes les infos</div>';
+  if(lignes.length){
+    lignes.forEach(function(x){ h+='<div class="cl-bloc"><h4>'+x.t+'</h4><p>'+x.d+'</p></div>'; });
+  }else{
+    h+='<div class="cl-bloc"><p>Le test n\'est pas complet. Il sera refait à ton prochain diagnostic.</p></div>';
+  }
+  return h+'</div>';
+}
 function renderStrengths(){
-  const a=analyse();
-  const s=analyseSensoriel();
   const el=document.getElementById('strengths');
-  const departTxt = s.depart==='son'?'Teste plutôt un départ au SON'
-    : s.depart==='lumière'?'Teste plutôt un départ à la VUE'
-    : 'À déterminer (refais le test sensoriel)';
-  let departPourquoi='';
-  if(s.confiance==='marquée') departPourquoi = s.canal==='auditif'
-      ? 'Ton canal auditif ressort nettement : le signal sonore devrait être ton meilleur déclencheur. À confirmer à l\'entraînement.'
-      : 'Ton canal visuel ressort nettement : les feux devraient être ton meilleur repère. À confirmer à l\'entraînement.';
-  else if(s.confiance==='légère') departPourquoi = 'Ta dominance penche vers le '+s.canal+', mais légèrement. Teste les deux départs et garde celui où tu te sens le plus vif.';
-  else if(s.confiance==='équilibré') departPourquoi = 'Tes canaux sont équilibrés. On suggère le son par défaut, car on réagit en général plus vite à un son qu\'à une image. À toi de vérifier ce qui te réussit le mieux.';
-  el.innerHTML=`
-    <div class="str-card m">
-      <div class="sc-axis">Mental</div>
-      <div class="str-line"><span class="pill fort">Point fort</span><b>${a.mFort}</b></div>
-      <div class="str-line"><span class="pill faible">À travailler</span><b>${a.mFaible}</b></div>
-    </div>
-    <div class="str-card p">
+  const a=analyse();
+  el.innerHTML=blocsMentalClair()+`
+    <div class="str-card p" style="grid-column:1 / -1">
       <div class="sc-axis">Physique</div>
       <div class="str-line"><span class="pill fort">Point fort</span><b>${a.pFort}</b></div>
       <div class="str-line"><span class="pill faible">À travailler</span><b>${a.pFaible}</b></div>
-    </div>
-    <div class="str-card se" style="grid-column:1 / -1">
-      <div class="sc-axis">Profil sensoriel</div>
-      <div class="str-line"><span class="pill sens">Œil directeur</span><b>${s.oeil}</b><span class="pill sens" style="margin-left:14px">Canal dominant</span><b>${s.canal}</b></div>
-      <div class="str-line"><span class="pill depart">Mon conseil</span><b>${departTxt}</b></div>
-      ${departPourquoi?`<div class="depart-why">${departPourquoi}</div>`:''}
     </div>`;
 }
 // Le rituel des 21 jours repart de zéro le 1er de chaque mois (mois calendaire). Les jours
@@ -4244,6 +4299,53 @@ async function renderNotesRecap(){
   }
   el.innerHTML = html;
 }
+/* ============ LE BILAN DES 3 MOIS, EN CLAIR ============
+   Avant, cet écran affirmait que « le travail a commencé à porter », qu'il ait porté ou
+   non. Maintenant il compare vraiment le premier diagnostic et le dernier, et le dit
+   avec des mots simples, y compris quand ça n'a pas bougé. */
+async function blocTrimestreMental(){
+  if(!window.AxeClair) return '';
+  const l=L(), tier=ageTier(state.age);
+  const mScores=scoreAxis(state.mental,'mental'), occ=tagOccasions('mental');
+  const cleAuj=topTag(mScores, MENTAL_ORDER, null, occ) || blocageKey();
+  let premier=null;
+  if(axeCode){
+    try{
+      const { data, error } = await axeDB.rpc('recuperer_historique_diagnostic', { code_p: axeCode });
+      if(!error && data && data.length>=2) premier=data[0];
+    }catch(e){}
+  }
+  let cle0=null;
+  if(premier && premier.labels && premier.labels.mFaible){
+    Object.keys(mentalFaibleLabels).forEach(function(k){ if(mentalFaibleLabels[k]===premier.labels.mFaible) cle0=k; });
+  }
+  let h='<div class="trim-block"><h3>Ce qu\'on a travaillé</h3>';
+  if(cle0){
+    const e0=AxeClair.explication(cle0, l, tier);
+    const denom=occ[cle0]||12;
+    const av=(premier.scores&&premier.scores.mental&&premier.scores.mental[cle0])||0;
+    const ap=mScores[cle0]||0;
+    h+='<div class="trim-evo"><span class="arrow">→</span><div><b>'+AxeClair.titre(cle0, l)+'</b> : '+e0.nom.charAt(0).toLowerCase()+e0.nom.slice(1)+'.</div></div>';
+    let verdict;
+    if(ap<av) verdict='<span class="arrow" style="color:var(--parent)">↘</span><div>Ça pèse <b>moins qu\'au début</b> : '+ap+' réponse'+(ap>1?'s':'')+' sur '+denom+' vont dans ce sens aujourd\'hui, contre '+av+' au premier diagnostic. Le travail a porté.</div>';
+    else if(ap===av) verdict='<span class="arrow">→</span><div>C\'est <b>stable</b> : '+ap+' réponse'+(ap>1?'s':'')+' sur '+denom+', comme au premier diagnostic. Ça arrive : certaines choses demandent plus de temps. On continue.</div>';
+    else verdict='<span class="arrow">↗</span><div>Ça pèse <b>un peu plus qu\'au début</b> ('+ap+' sur '+denom+', contre '+av+'). Ça arrive, surtout en pleine saison de compétitions. Ce n\'est pas un échec : on en parle ensemble.</div>';
+    h+='<div class="trim-evo">'+verdict+'</div>';
+    h+='<div class="trim-evo" style="border:none"><div style="font-size:12.5px;color:var(--dim);font-style:italic">Comparé à ton diagnostic du '+fmtDate(new Date(premier.created_at))+'.</div></div>';
+  }else{
+    h+='<div class="trim-evo" style="border:none"><div>Ton diagnostic d\'aujourd\'hui est enregistré. C\'est lui qui servira de point de comparaison à ton prochain bilan des 3 mois : tu verras alors, chiffres à l\'appui, ce qui a bougé.</div></div>';
+  }
+  h+='</div>';
+  const eA=AxeClair.explication(cleAuj, l, tier);
+  h+='<div class="trim-block"><h3>Ce qui ressort aujourd\'hui</h3>'
+    +'<div class="trim-evo"><span class="arrow">→</span><div><b>'+eA.nom+'</b>. '+eA.quoi+'</div></div>'
+    +'<div class="trim-evo" style="border:none"><span class="arrow">→</span><div><b>Ton cap pour les 3 prochains mois · </b>'
+    +(!cle0 ? 'on travaille '+AxeClair.titre(cleAuj, l).replace(/^Ta /,'ta ').replace(/^Le /,'le ')+'.'
+      : cle0===cleAuj ? 'on garde '+AxeClair.titre(cleAuj, l).replace(/^Ta /,'ta ').replace(/^Le /,'le ')+', un cran plus loin.'
+      : 'on passe à '+AxeClair.titre(cleAuj, l).replace(/^Ta /,'ta ').replace(/^Le /,'le ')+'.')
+    +' '+eA.objectif+'</div></div></div>';
+  return h;
+}
 async function renderTrimestre(){
   const el=document.getElementById('trimContent');
   if(state.month<3){
@@ -4276,26 +4378,22 @@ async function renderTrimestre(){
         const faibleMaps = buildFaibleKeyMaps();
         const mFaibleKey = faibleMaps.mMap[premier.labels && premier.labels.mFaible] || null;
         const pFaibleKey = faibleMaps.pMap[premier.labels && premier.labels.pFaible] || null;
-        evoHtml = `<div class="trim-block" style="background:rgba(168,133,42,.05);border-color:rgba(168,133,42,.3)">
+        if(pFaibleKey) evoHtml = `<div class="trim-block" style="background:rgba(168,133,42,.05);border-color:rgba(168,133,42,.3)">
           <h3>Ton évolution chiffrée</h3>
-          ${mFaibleKey?ligne('Mental — '+ (premier.labels.mFaible||''), 'mental', mFaibleKey):''}
           ${pFaibleKey?ligne('Physique — '+ (premier.labels.pFaible||''), 'physique', pFaibleKey):''}
           <div class="trim-evo" style="border:none;padding-top:10px"><div style="font-size:12.5px;color:var(--dim);font-style:italic">Comparé à ton diagnostic du ${fmtDate(new Date(premier.created_at))}.</div></div>
         </div>`;
       }
     }catch(e){ console.log('[AXE] Souci historique diagnostic (affichage) :', e.message); }
   }
+  const mentalClair = await blocTrimestreMental();
   el.innerHTML=`
-    <div class="trim-block">
-      <h3>Ce qui a avancé</h3>
-      <div class="trim-evo"><span class="arrow">↗</span><div>Sur le plan mental, ton travail sur <b>${a.mFaible}</b> a commencé à porter. Tu t'appuies de plus en plus sur ${a.mFort}.</div></div>
-      <div class="trim-evo"><span class="arrow">↗</span><div>Côté physique, la régularité paie sur <b>${a.pFaible}</b>, pendant que ${a.pFort} reste ton atout.</div></div>
-    </div>
+    ${mentalClair}
     ${evoHtml}
-    <div class="trim-block">
-      <h3>Ton cap pour les 3 prochains mois</h3>
-      <div class="trim-evo"><span class="arrow">→</span><div>On continue d'approfondir en spirale, sans brûler les étapes. Chaque mois construit sur le précédent.</div></div>
-    </div>
+    ${a.pFaible!=='non évalué' ? `<div class="trim-block">
+      <h3>Côté physique</h3>
+      <div class="trim-evo"><span class="arrow">→</span><div>Ce qu'on travaille : <b>${a.pFaible}</b>. Ton atout : ${a.pFort}. Le programme du trimestre suivant repart de là.</div></div>
+    </div>` : ''}
     <div class="trim-block" style="background:rgba(37,211,102,.05);border-color:rgba(37,211,102,.3)">
       <h3>Envie d'en parler ?</h3>
       <div class="trim-evo" style="border:none"><div>Un bilan de trois mois, c'est un bon moment pour échanger. Tu peux écrire à ton préparateur quand tu veux, il est là.</div></div>
@@ -4654,6 +4752,7 @@ function manquesDHier(){
    ===================================================================================== */
 function ouvrirAide(){
   if(document.getElementById('aideFond')) return;
+  const l = L();
   const d = document.createElement('div');
   d.className = 'aide-fond';
   d.id = 'aideFond';
@@ -4661,33 +4760,40 @@ function ouvrirAide(){
     <div class="aide-boite" onclick="event.stopPropagation()">
       <h2>COMMENT ÇA MARCHE</h2>
       <div class="aide-sous">En trois points. Tu peux rouvrir cette page quand tu veux.</div>
-
       <div class="aide-bloc">
         <b>Ce que tu trouves ici</b>
-        <p>Ton mois en cours, découpé en semaines. Deux colonnes : <b>Mental</b>, un exercice
-        pour le mois, et <b>Physique</b>, tes séances de la semaine.</p>
-        <p>Et des outils pour les jours qui comptent : ton labo du start, ta semaine de
-        compétition, ton jour de course, ton débrief d'après-course, ton carnet.</p>
+        <p>Ton mois en cours, semaine par semaine, en deux parties : <b>le mental</b> (un exercice
+        qui avance chaque semaine) et <b>le physique</b> (tes séances de la semaine).</p>
+        <p>Et des outils pour les jours qui comptent : ta semaine de compétition, ton débrief
+        d'après-${l.jourMot}, ton carnet.</p>
       </div>
-
       <div class="aide-bloc">
-        <b>Ce que tu fais</b>
-        <p><b>Chaque matin</b> : ton cross crawl, et tu coches la case du jour.</p>
-        <p><b>Chaque semaine</b> : tes séances physiques, que tu valides une fois faites,
-        avec ton ressenti. Et ton exercice mental, où tu écris ce que tu remarques.</p>
-        <p><b>Chaque soir</b> : une minute de film du start, dans ton lit.</p>
-        <p><b>Après une course</b> : ton débrief express, 30 secondes à chaud.</p>
-        <p><b>À la fin du mois</b> : ton bilan. Ta page te prévient quand il s'ouvre.</p>
+        <b>Ce que tu fais, et pourquoi</b>
+        <p><b>Chaque matin · le cross crawl.</b> Une à deux minutes : debout, tu touches ton genou
+        droit avec ton coude gauche, puis l'inverse. Ce mouvement croisé fait travailler les deux
+        côtés du cerveau ensemble : c'est une mise en route du corps et de la tête. Tu coches la
+        case du jour.</p>
+        <p><b>Chaque semaine · ton exercice mental.</b> C'est le cœur du protocole. Il travaille ce
+        que ton diagnostic a montré, et il avance d'une étape chaque semaine. Tu écris ce que tu
+        remarques : c'est ce qui le rend efficace.</p>
+        <p><b>Chaque semaine · tes séances physiques.</b> Tu les valides une fois faites, avec ton
+        ressenti : c'est ce qui me permet d'ajuster les charges.</p>
+        <p><b>Chaque soir · une minute de film dans ta tête.</b> Dans ton lit, les yeux fermés, tu
+        te repasses une action réussie, comme un film. Le cerveau s'entraîne aussi en imaginant :
+        le geste devient plus familier, et le stress baisse le jour J.</p>
+        <p><b>Juste après ${l.uniteArt} · ton débrief express.</b> 30 secondes, à chaud, avant
+        d'oublier. C'est ce qui me sert le plus.</p>
+        <p><b>À la fin du mois · ton bilan.</b> Ce qui a marché, ce qui bloque encore. Ta page te
+        prévient quand il s'ouvre.</p>
+        <p><b>Tous les 3 mois · le bilan des 3 mois.</b> Tu refais le diagnostic, pour voir
+        concrètement ce qui a bougé.</p>
       </div>
-
       <div class="aide-bloc">
         <b>Ce que j'en fais</b>
         <p>Tout ce que tu coches et tout ce que tu écris m'arrive. C'est là-dessus que je
-        construis ton mois suivant : ton exercice mental, le volume de tes séances, les
-        charges. Personne ne reçoit deux fois le même mois.</p>
+        construis ton mois suivant : ton exercice mental, le volume de tes séances, les charges. Personne ne reçoit deux fois le même mois.</p>
         <p>Si tu ne me dis rien, je construis à l'aveugle. Même court, écris honnête.</p>
       </div>
-
       <div style="text-align:center;margin-top:20px">
         <button class="btn gold" onclick="fermerAide()">J'ai compris</button>
       </div>
@@ -4951,7 +5057,7 @@ function buildProgram(){
     cta.innerHTML='<p class="serif" style="font-size:20px;font-style:italic;color:var(--dim);margin-bottom:18px">Fin du mois ? C\'est l\'heure du bilan.</p><button class="btn gold" onclick="go(\'report\')">Faire mon rapport mensuel</button>';
   }else{
     cta.style.display='block';
-    cta.innerHTML='<p class="serif" style="font-size:18px;font-style:italic;color:var(--dim)">Ton bilan de fin de mois s\'ouvrira le '+fmtDate(dateOuvertureBilan())+'.</p>';
+    cta.innerHTML='<p class="serif" style="font-size:18px;font-style:italic;color:var(--dim)">Ton bilan de fin de mois s\'ouvrira '+(dateOuvertureBilan()?'le '+fmtDate(dateOuvertureBilan()):'pendant les 7 derniers jours du mois')+'.</p>';
   }
   // le bilan des 3 mois ("mon évolution") n'est proposé que sur les 7 derniers jours d'un mois
   // multiple de 3 (mois 3, 6, 9, 12...) — jamais avant, jamais en dehors de cette fenêtre.
@@ -5222,6 +5328,16 @@ function bqJourJ(){
 const OEIL_SVG = '<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
   + 'stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>'
   + '<circle cx="12" cy="12" r="3"/></svg>';
+/* Sous l'exercice du mois : ce qu'il travaille, pourquoi il marche, ce qui va changer.
+   Replié par défaut pour ne pas noyer la carte, ouvert d'un geste. */
+function expliqueExercice(cle){
+  if(!window.AxeClair || !cle) return '';
+  const e = AxeClair.explication(cle, L(), ageTier(state.age));
+  return '<details class="ex-clair"><summary>Pourquoi cet exercice ?</summary>'
+    + '<p><b>Ce qu\'on travaille · </b>' + e.nom + '. ' + e.quoi + '</p>'
+    + '<p><b>Pourquoi ça marche · </b>' + e.pourquoi + '</p>'
+    + '<p><b>Ce qui va changer · </b>' + e.objectif + '</p></details>';
+}
 function carteMentale(ex, id){
   const cle   = ex.bqCle || '';
   const liste = ex.bqListe || [];
@@ -5244,6 +5360,7 @@ function carteMentale(ex, id){
       <span class="day-tag" style="color:var(--mental)">Ce mois-ci</span>
       <div class="ex-top"><h3>${ex.title}</h3><span class="lvl">${ex.lvl}</span></div>
       <p class="desc">${ex.mission?'<b style="color:var(--ink);font-weight:600">Objectif du mois · </b>':''}${ex.desc}</p>
+      ${expliqueExercice(ex.cle)}
       ${oeil}
       <button class="note-toggle" onclick="toggleNote('${id}')">＋ ${ouvert ? "Autre chose à me dire ?" : "Mes notes sur cet exercice"}</button>
       <div class="note-box" id="box-${id}">

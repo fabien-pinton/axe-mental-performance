@@ -190,7 +190,7 @@ var A1 = {
     txt:"Ce que tu sens au ventre, c'est ton corps qui se prépare, pas un problème de digestion. Debout, expire à fond en rentrant le ventre, vide tout, et attends deux secondes avant de laisser l'air revenir tout seul. Six fois. Ne force jamais l'inspiration." }
   ,
   b_erreur: { type:'parole', titre:'Trois phrases, dans l\'ordre', sec:60,
-    txt:"Dis trois choses à voix basse, dans cet ordre. Ce qui s'est passé, en une phrase, sans adjectif. Ce que tu feras différemment la prochaine fois, une action. Et une chose que tu as bien faite dans la même {unite}. La troisième est obligatoire : sans elle tu ne construis rien, tu te punis." },
+    txt:"Dis trois choses à voix basse, dans cet ordre. Ce qui s'est passé, en une phrase, sans adjectif. Ce que tu feras différemment la prochaine fois, une action. Et une chose que tu as bien faite pendant {unite}. La troisième est obligatoire : sans elle tu ne construis rien, tu te punis." },
   b_injustice: { type:'mouvement', titre:'Serre dix secondes', sec:45,
     txt:"Tu as raison d'être en colère, et ça ne changera pas la décision. Les deux sont vrais en même temps. Serre quelque chose de toutes tes forces pendant dix secondes pleines, une serviette, le bord d'une table, tes propres mains. Puis relâche. Cette colère-là est physique avant d'être mentale." },
   b_colere: { type:'parole', titre:'Dis-la une fois, pour toi', sec:45,
@@ -254,6 +254,82 @@ var A2_BIS = {
     txt:"Sors et marche cinq minutes, ou fais vingt pas dehors si tu n'as que ça. Pendant ces pas, dis à voix basse la seule consigne que tu gardes pour la prochaine fois, une fois par pas. Un corps qui bouge coupe une boucle mieux que n'importe quelle décision prise assis." }
 };
 
+
+/* ---------------------------------------------------------------- LES ENFANTS (moins de 12 ans)
+   Mêmes actions, mêmes types, même durée : des mots d'enfant. Le parent les lit à voix
+   haute et les fait avec lui. Pas de « mécanique », pas de « chaîne » : une image qu'un
+   enfant de huit ans comprend du premier coup, et le pourquoi en une phrase. */
+var A1_ENFANT = {
+  a_rater: { type:'parole', titre:'Compte sur tes doigts', sec:45,
+    txt:"Compte sur tes doigts les personnes qui comptent vraiment pour toi. Pas tout le monde : juste celles que tu aimes très fort. Tu vas t'arrêter à deux ou trois. Les autres ne te regardent pas vraiment, ils pensent surtout à eux." },
+  a_mal: { type:'mouvement', titre:'Le geste en tout petit', sec:60,
+    txt:"Dis tout bas ce qui te fait peur : {risque}. Puis fais ce geste en tout petit, très lentement, trois fois, comme au ralenti. Ton corps se souvient qu'il sait le faire, et la peur devient plus petite." },
+  a_decevoir: { type:'attention', titre:'Un coucou avec les yeux', sec:30,
+    txt:"Pense à la personne que tu as peur de décevoir. Trouve-la des yeux, deux secondes, puis reviens. Pas besoin de lui faire signe. Elle est là pour toi, pas pour ton résultat." },
+  a_nouveau: { type:'visualisation', titre:'Le film dans ta tête', sec:60,
+    txt:"Ferme les yeux et imagine seulement le début : {court}. Où tu es, ce que tu fais en premier, qui est à côté de toi. Quand ta tête a une image, elle a moins peur de ce qu'elle ne connaît pas." },
+  a_vite: { type:'mouvement', titre:'Les poings du dragon', sec:45,
+    txt:"Tu as plein d'énergie, c'est super, mais elle part trop vite. Serre tes poings très fort pendant cinq secondes, puis lâche tout d'un coup. Trois fois. Ensuite, dis tout bas la première chose que tu vas faire sur {court}." },
+  a_concentre: { type:'attention', titre:'Le jeu du 3, 2, 1', sec:45,
+    txt:"Dis tout bas trois choses que tu vois, deux choses que tu entends, et une chose que tu sens sous tes pieds. Puis regarde un seul point devant toi pendant cinq secondes. Ta tête est revenue ici, avec toi." },
+  a_ventre: { type:'respiration', titre:'Le ballon qui se vide', sec:60,
+    txt:"Ton ventre fait des nœuds parce que ton corps se prépare, ce n'est pas grave. Souffle tout ton air très longtemps, comme un ballon qui se vide, puis laisse l'air revenir tout seul. Six fois, doucement." },
+  b_erreur: { type:'parole', titre:'Trois petites phrases', sec:60,
+    txt:"Dis tout bas trois choses : ce qui s'est passé, ce que tu feras la prochaine fois, et une chose que tu as bien faite pendant {unite}. La dernière, tu ne l'oublies jamais : elle est aussi vraie que l'erreur." },
+  b_injustice: { type:'mouvement', titre:'Serre fort, puis lâche', sec:45,
+    txt:"C'est normal d'être fâché quand c'est injuste. Serre très fort une serviette, ou tes mains, pendant dix secondes. Puis lâche tout. La colère sort par les mains, et ta tête devient plus légère." },
+  b_colere: { type:'parole', titre:'Dis-le tout bas, pour toi', sec:45,
+    txt:"Dis tout bas, rien que pour toi, ce que tu aurais envie de dire à cette personne. En entier. Souvent, l'avoir dit une fois, même tout bas, suffit à se sentir mieux." },
+  b_abandon: { type:'attention', titre:'Juste la prochaine', sec:45,
+    txt:"Ne décide rien maintenant. Quand on a envie d'arrêter, c'est souvent la fatigue qui parle. Pense seulement à la prochaine chose à faire : {action}. Le reste, tu en parleras ce soir avec un adulte." },
+  b_relance: { type:'mouvement', titre:'Réveille ton corps', sec:60,
+    txt:"Ton corps s'est un peu endormi pendant la pause. Fais dix petits sauts, puis dix montées de genoux. Ensuite seulement, redis-toi ce que tu fais sur {court}." },
+  c_compare: { type:'parole', titre:'Toi contre toi', sec:60,
+    txt:"Celui à qui tu te compares fait peut-être ce sport depuis plus longtemps, ou il est plus grand. La bonne question, c'est : est-ce que je fais mieux qu'il y a trois mois ? Dis tout bas une chose que tu fais mieux qu'avant." },
+  c_echauffement: { type:'mouvement', titre:'Le moteur qui chauffe', sec:90,
+    txt:"Ton corps est comme un moteur qui n'a pas encore chauffé. Trente secondes de montées de genoux, puis dix grands pas en avant. Et au début, vas-y doucement : c'est normal, ton corps se réveille." },
+  c_blessure: { type:'mouvement', titre:'Dis bonjour à ton corps', sec:60,
+    txt:"Pose ta main sur l'endroit qui avait mal, dix secondes. Puis bouge-le doucement, sans que ça fasse mal, en le regardant. Ton corps est réparé : ta tête a juste besoin de le voir pour le croire." },
+  c_niveau: { type:'parole', titre:'Ton chiffre à toi', sec:60,
+    txt:"Quelqu'un t'a dit que tu n'avais pas le niveau. Choisis une chose que tu peux compter toi-même : un temps, un nombre de réussites. Chaque semaine, tu regardes si ton chiffre avance. C'est lui qui dira la vérité." },
+  c_serie: { type:'parole', titre:'Ta preuve à toi', sec:60,
+    txt:"Même quand ça ne marche pas en ce moment, tu as déjà réussi des choses. Dis tout bas une chose que tu as bien faite ces derniers jours, avec le jour et l'endroit. Par exemple : « Mardi, à l'entraînement, j'ai réussi… »" },
+  c_pression: { type:'parole', titre:'Ce qui dépend de toi', sec:60,
+    txt:"Dis tout bas ce que les adultes attendent de toi aujourd'hui. Puis dis ce que toi, tu vas faire sur {court}. Seule la deuxième phrase dépend de toi. C'est celle-là que tu gardes." },
+  d_honte: { type:'parole', titre:'Raconte sans te gronder', sec:60,
+    txt:"Raconte tout bas ce qui s'est passé, comme un journaliste, sans dire « je suis nul ». Puis dis une chose que ça t'apprend. Tout le monde se trompe, même les champions : c'est comme ça qu'on apprend." },
+  d_dormir: { type:'parole', titre:'Range ta journée', sec:90,
+    txt:"Ta tête ne dort pas parce qu'elle pense encore à aujourd'hui. Avec un adulte, dis ou écris deux phrases : ce qui s'est passé, et ce que tu feras demain. Maintenant c'est rangé, ta tête peut se reposer." }
+};
+var A2_ENFANT = {
+  veille: { type:'respiration', titre:'Souffle en comptant', sec:60,
+    txt:"Assis, inspire en comptant jusqu'à 4, puis souffle en comptant jusqu'à 6. Dix fois. Si tu perds le compte, tu recommences à un, ce n'est pas grave." },
+  veille_soir: { type:'respiration', titre:'Le souffle du dodo', sec:90,
+    txt:"Allongé, lumière éteinte. Inspire jusqu'à 4, souffle jusqu'à 6, douze fois. Puis sens tes pieds pendant quelques secondes. Ton corps se calme, et ta tête le suit." },
+  jour: { type:'respiration', titre:'Saute, puis souffle', sec:60,
+    txt:"Debout. Fais d'abord dix petits sauts. Puis inspire jusqu'à 4 et souffle jusqu'à 6, cinq fois, en regardant un point devant toi. Souffler longtemps calme ton cœur." },
+  pendant: { type:'respiration', titre:'Souffle et relâche', sec:30,
+    txt:"Souffle tout ton air une fois, très fort. Puis laisse tomber tes épaules et desserre tes dents. Ton corps se détend, tu es prêt à repartir." },
+  apres: { type:'mouvement', titre:'Marche un peu', sec:45,
+    txt:"Marche trente secondes sans parler, en respirant doucement. Ton corps a besoin de bouger un peu avant de se reposer. Tu raconteras après." },
+  lendemain: { type:'parole', titre:'Deux phrases', sec:60,
+    txt:"Dis ou écris deux phrases : ce qui s'est passé hier, et ce que tu as appris. Même si ça s'est mal passé. Ensuite, c'est fini, tu passes à autre chose." }
+};
+var A2_BIS_ENFANT = {
+  veille: { type:'visualisation', titre:'Le film de demain', sec:60,
+    txt:"Ferme les yeux et imagine seulement le début de demain : {court}. Où tu es, ce que tu fais en premier. Si ton image part ailleurs, tu la ramènes, c'est normal." },
+  veille_soir: { type:'mouvement', titre:'Le robot qui se relâche', sec:90,
+    txt:"Allongé, serre ton visage trois secondes, puis relâche. Puis tes épaules, tes mains, tes jambes. Serre, relâche, en descendant jusqu'aux pieds. Ton corps devient tout mou, tout calme." },
+  jour: { type:'attention', titre:'Un point, puis c\'est parti', sec:45,
+    txt:"Choisis un point fixe devant toi, un poteau ou une ligne. Regarde-le cinq secondes. Puis dis tout bas ta première action : {action}. Si ta tête part, tu reviens à ce point." },
+  pendant: { type:'attention', titre:'Une seule chose', sec:30,
+    txt:"Pense à une seule chose : {action}. Regarde l'endroit où tu vas la faire, et vas-y. Le reste peut attendre." },
+  apres: { type:'parole', titre:'Ta phrase du soir', sec:45,
+    txt:"Garde une phrase pour ce soir : une chose qui a marché, une chose à revoir. Tu la diras à un adulte, tranquillement." },
+  lendemain: { type:'mouvement', titre:'Tourne la page en marchant', sec:60,
+    txt:"Marche cinq minutes dehors. À chaque pas, redis tout bas ce que tu feras la prochaine fois. Bouger aide ta tête à passer à autre chose." }
+};
+
 /* ---------------------------------------------------------------- l'âge */
 function bande(age){
   var a = Number(age) || 15;
@@ -264,14 +340,14 @@ function bande(age){
 }
 var DOSE = { enfant:0.7, jeune:0.85, ado:1, adulte:1 };
 var MOT_AGE = {
-  enfant: "Ton enfant a moins de douze ans. Ce protocole s'adresse à vous, pas à lui : à cet âge, ce qui compte, c'est ce qui l'entoure dans les trois minutes qui suivent. Faites les actions avec lui, sans jamais lui expliquer pourquoi, et ne lui demandez pas si ça a marché.",
+  enfant: "Votre enfant a moins de douze ans. Lisez-lui chaque action à voix haute et faites-la avec lui, comme un jeu. Inutile de lui expliquer pourquoi, et ne lui demandez pas si ça a marché : à cet âge, c'est votre calme à côté de lui qui compte le plus.",
   jeune:  "Fais-les dans l'ordre et jusqu'au bout. C'est court exprès.",
   ado:    "Dans l'ordre, sans sauter la première : c'est elle qui rend la seconde utile.",
   adulte: "Dans l'ordre. La première nomme, la seconde fait redescendre."
 };
 var NIVEAU_LIGNE = {
   loisir: "Vise petit aujourd'hui : une seule action réussie suffit à faire de ce jour un bon jour.",
-  club:   "Vise juste : deux ou trois actions propres, pas un enchaînement parfait.",
+  club:   "Vise juste : deux ou trois actions bien faites, pas un enchaînement parfait.",
   haut:   "Tiens ton plan sur les deux premières minutes, et réévalue après."
 };
 function niveauCle(n){
@@ -294,10 +370,12 @@ function remplir(txt, sport){
 function composer(blocage, moment, profil){
   profil = profil || {};
   var b = bande(profil.age), d = DOSE[b] || 1;
-  var a1 = A1[blocage], a2 = A2[moment];
+  var enfant = (b === 'enfant');
+  var a1 = (enfant ? A1_ENFANT : A1)[blocage], a2 = (enfant ? A2_ENFANT : A2)[moment];
   if(!a1 || !a2) return null;
   /* Jamais deux actions du même type : on bascule sur la variante du moment. */
-  if(a1.type === a2.type && A2_BIS[moment]) a2 = A2_BIS[moment];
+  var bis = enfant ? A2_BIS_ENFANT : A2_BIS;
+  if(a1.type === a2.type && bis[moment]) a2 = bis[moment];
   function faire(a){
     return { type:a.type, titre:a.titre, sec:Math.max(20, Math.round(a.sec*d/5)*5),
              txt:remplir(a.txt, profil.sport) };
@@ -434,8 +512,10 @@ A1.libre = { type:'attention', titre:'Relis ta phrase, puis une seule chose', se
   txt:"Tu viens de l'écrire, et c'était le plus dur : ce qui n'a pas de nom reste flou et prend toute la place. Relis ta phrase dans ta tête, une fois, lentement, sans la corriger. Puis choisis une seule chose, la plus petite, que tu peux faire dans la minute qui vient : {action}. Pas la suite, pas le reste. Celle-là." };
 
 var ICONE = { respiration:'◉', mouvement:'➤', visualisation:'◆', parole:'❝', attention:'✦' };
-var NOM_TYPE = { respiration:'Respiration', mouvement:'Mouvement', visualisation:'Visualisation',
-                 parole:'À dire', attention:'Attention' };
+/* Ce que le sportif lit au-dessus de chaque action. « Attention » se lisait comme un
+   avertissement, « Visualisation » comme un mot de spécialiste : on dit ce qu'il fait. */
+var NOM_TYPE = { respiration:'Respire', mouvement:'Bouge', visualisation:'Imagine',
+                 parole:'Dis-le', attention:'Concentre-toi' };
 
 window.AxeFlash = {
   FAMILLES:FAMILLES, BLOCAGES:BLOCAGES, MOMENTS:MOMENTS, GRILLE:GRILLE, LEX:LEX,

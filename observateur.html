@@ -113,6 +113,23 @@ a.rc-line:hover .rc-fl{color:var(--or,#A8852A)}
 .empty{color:var(--dim);font-style:italic;font-size:13px;margin-top:20px}
 /* Prospects */
 .sec-block{margin-top:56px;padding-top:30px;border-top:1px solid var(--line)}
+/* ===== Accueil : un tableau de bord en cinq portes ===== */
+.hub-titre{font-family:'Bebas Neue',Impact,sans-serif;font-size:44px;letter-spacing:.02em;line-height:1;margin:0 0 6px}
+.hub-sous{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:19px;color:var(--dim);margin-bottom:26px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.hub-p{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;
+  padding:20px 18px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;
+  font-family:'DM Sans',sans-serif;color:var(--ink);transition:border-color .2s var(--ease),transform .2s var(--ease)}
+.hub-p:hover{border-color:var(--gold);transform:translateY(-2px)}
+.hub-n{font-family:'Bebas Neue',Impact,sans-serif;font-size:52px;line-height:.9;color:var(--gold)}
+.hub-l{font-size:15px;font-weight:600;line-height:1.25}
+.hub-s{font-size:12.5px;color:var(--dim);line-height:1.35}
+.hub-a{position:absolute;top:14px;right:14px;font-size:11.5px;font-weight:600;color:#fff;background:#B5472F;
+  border-radius:20px;padding:3px 9px}
+.hub-p.prospects{grid-column:1/-1;background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.hub-p.prospects .hub-s{color:rgba(253,250,245,.65)}
+.panneau{display:none}.panneau.on{display:block}
+.panneau .sec-block{margin-top:0;padding-top:0;border-top:none}
 .tbl-wrap{overflow-x:auto;margin-top:20px;border:1.5px solid var(--line);border-radius:4px;background:rgba(255,255,255,.5)}
 table.pros{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
 table.pros th{text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:12px 14px;border-bottom:1.5px solid var(--line);white-space:nowrap}
@@ -313,15 +330,33 @@ table.fl .typ.cli{color:var(--gold)}
 
 <!-- Tableau de bord -->
 <div class="wrap" id="board" style="display:none">
-  <button class="oublier" style="margin-top:0;margin-bottom:22px" onclick="oublierCle()">Retirer ma clé de cet appareil</button>
-  <div class="sec-head">
-    <h1>MES SPORTIFS</h1>
+  <!-- Accueil : cinq portes, avec le nombre de chacune, pour ne jamais cliquer pour rien -->
+  <div class="panneau on" id="pAccueil">
+    <button class="oublier" style="margin-top:0;margin-bottom:22px" onclick="oublierCle()">Retirer ma clé de cet appareil</button>
+    <div class="hub-titre">MON TABLEAU DE BORD</div>
+    <div class="hub-sous">Choisis ce que tu veux voir.</div>
+    <div class="hub" id="hub">
+      <button type="button" class="hub-p" onclick="ouvrirPanneau('complet')"><span class="hub-n" id="hnComplet">·</span><span class="hub-l">Clients<br>protocole complet</span><span class="hub-s">89 € par mois</span><span class="hub-a" id="haComplet" hidden></span></button>
+      <button type="button" class="hub-p" onclick="ouvrirPanneau('mental')"><span class="hub-n" id="hnMental">·</span><span class="hub-l">Clients<br>protocole mental</span><span class="hub-s">49 € par mois</span><span class="hub-a" id="haMental" hidden></span></button>
+      <button type="button" class="hub-p" onclick="ouvrirPanneau('parents')"><span class="hub-n" id="hnParents">·</span><span class="hub-l">Clients<br>protocole parents</span><span class="hub-s">120 €, 4 semaines</span><span class="hub-a" id="haParents" hidden></span></button>
+      <button type="button" class="hub-p" onclick="ouvrirPanneau('flash')"><span class="hub-n" id="hnFlash">·</span><span class="hub-l">Clients<br>protocole Flash</span><span class="hub-s">La gourde, 29 €</span></button>
+      <button type="button" class="hub-p prospects" onclick="ouvrirPanneau('prospects')"><span class="hub-n" id="hnProspects">·</span><span class="hub-l">Prospects</span><span class="hub-s" id="hsProspects">Passés par le lien rejoindre</span><span class="hub-a" id="haProspects" hidden></span></button>
+    </div>
+  </div>
+
+  <div class="panneau" id="pClients">
+  <button type="button" class="retour" onclick="ouvrirPanneau('accueil')">‹ Accueil</button>
+  <div class="sec-head" style="margin-top:18px">
+    <h1 id="titreClients">MES SPORTIFS</h1>
     <div class="serif">Chaque fiche, en direct de ta base.</div>
     <div class="count" id="count"></div>
   </div>
   <div class="obs-grid" id="grid"></div>
+  </div>
 
   <!-- Demandes reçues via le lien d'autorisation -->
+  <div class="panneau" id="pProspects">
+  <button type="button" class="retour" onclick="ouvrirPanneau('accueil')" style="margin-bottom:18px">‹ Accueil</button>
   <div class="sec-block">
     <div class="sec-head">
       <h1>DEMANDES REÇUES</h1>
@@ -348,8 +383,11 @@ table.fl .typ.cli{color:var(--gold)}
     </div>
     <button class="exp" onclick="exporterProspects()">Exporter en tableur (CSV)</button>
   </div>
+  </div>
 
   <!-- Protocole Flash : les scans, et ce qu'ils disent -->
+  <div class="panneau" id="pFlash">
+  <button type="button" class="retour" onclick="ouvrirPanneau('accueil')" style="margin-bottom:18px">‹ Accueil</button>
   <div class="sec-block">
     <div class="sec-head">
       <h1>PROTOCOLE FLASH</h1>
@@ -385,6 +423,7 @@ table.fl .typ.cli{color:var(--gold)}
       </div>
       <div id="flRes"></div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -440,6 +479,7 @@ async function entrer(){
     // 2. clé valide : on ouvre le tableau de bord, même si aucun rider encore
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('board').style.display = 'block';
+    ouvrirPanneau('accueil');
 
     const r = await db.rpc('liste_riders', { cle: cle });
     const riders = (r.error || !r.data) ? [] : r.data;
@@ -645,6 +685,8 @@ async function chargerFlash(cle){
     st = (a && a.data && a.data.ok) ? a.data : null;
     li = (b && b.data && b.data.ok) ? b.data.gens : null;
   }catch(e){ st = null; }
+  NB_FLASH = Array.isArray(li) ? li.length : 0;
+  majAccueil();
 
   if(!st){ zone.innerHTML = '<div class="fl-vide">Le Protocole Flash n\'est pas encore branché sur cette base.</div>'; return; }
   if(!st.total){
@@ -1289,6 +1331,9 @@ function afficherProspects(){
   const bouts = [toutes.length + (toutes.length > 1 ? ' personnes' : ' personne')];
   if(nbDemo) bouts.push(nbDemo + ' en démo');
   if(nbClient) bouts.push(nbClient + (nbClient > 1 ? ' clients' : ' client'));
+  NB_PROSPECTS = toutes.filter(function(p){ return statutDe(p) !== 'client'; }).length;
+  NB_PROS_ACTION = nbEnvoi + nbRel;
+  majAccueil();
   const c = document.getElementById('countPros');
   c.innerHTML = bouts.join(' · ')
     + (nbEnvoi ? ' · <b class="cp-alerte">' + nbEnvoi
@@ -1585,6 +1630,7 @@ function afficherRiders(riders){
   DOSSIERS = [];
   if(!riders.length){
     grid.innerHTML = '<div class="empty">Aucun sportif inscrit pour le moment.</div>';
+    majAccueil();
     return;
   }
   riders.forEach((r, idx)=>{
@@ -1882,6 +1928,7 @@ function afficherRiders(riders){
       moisConnu: saison || !!r.mois_en_cours,
       saison: saison,
       parent: parent,
+      proto: protoDe(r),
       pastille: pastilleType(r),
       srParent: parent ? (sr.parent || {}) : null,
       resume: saison ? (sr.robin.resume || null) : null,
@@ -1918,6 +1965,7 @@ function afficherRiders(riders){
     DOSSIERS.push(d);
   });
   rendreRepertoire();
+  majAccueil();
 }
 
 /* Les pastilles d'un sportif, recalculées à partir de l'état du moment.
@@ -1940,6 +1988,57 @@ function aPlanSaison(sr){ return !!(sr && sr.robin && typeof sr.robin === 'objec
    Anthony en tête du répertoire avec trois alertes fausses, et noierait les vrais signaux.
    On le reconnaît à sa page de destination, qui est déjà en base.
    ===================================================================================== */
+/* Le protocole d'un client se lit sur sa page de destination, déjà en base. */
+function protoDe(r){
+  const p = String(r && r.page_cible || '');
+  if(p.indexOf('protocole-parents') === 0) return 'parents';
+  if(p.indexOf('protocole-mental') === 0) return 'mental';
+  return 'complet';
+}
+/* ===================== L'ACCUEIL ET SES CINQ PORTES ===================== */
+let PANNEAU = 'accueil';
+let FILTRE_PROTO = '';
+const TITRE_PROTO = {complet:'PROTOCOLE COMPLET', mental:'PROTOCOLE MENTAL', parents:'PROTOCOLE PARENTS'};
+function ouvrirPanneau(q){
+  PANNEAU = q;
+  ['pAccueil','pClients','pProspects','pFlash'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.classList.remove('on');
+  });
+  if(q === 'complet' || q === 'mental' || q === 'parents'){
+    FILTRE_PROTO = q;
+    document.getElementById('titreClients').textContent = TITRE_PROTO[q];
+    document.getElementById('pClients').classList.add('on');
+    rendreRepertoire();
+  } else if(q === 'prospects'){
+    document.getElementById('pProspects').classList.add('on');
+  } else if(q === 'flash'){
+    document.getElementById('pFlash').classList.add('on');
+  } else {
+    PANNEAU = 'accueil';
+    document.getElementById('pAccueil').classList.add('on');
+    majAccueil();
+  }
+  window.scrollTo(0, 0);
+}
+let NB_FLASH = null, NB_PROSPECTS = null, NB_PROS_ACTION = 0;
+function majAccueil(){
+  const compte = {complet:0, mental:0, parents:0}, alerte = {complet:0, mental:0, parents:0};
+  DOSSIERS.forEach(d => {
+    if(!(d.proto in compte)) return;
+    compte[d.proto]++;
+    if(d.urgent || d.attente) alerte[d.proto]++;
+  });
+  [['complet','Complet'],['mental','Mental'],['parents','Parents']].forEach(([k, K]) => {
+    const n = document.getElementById('hn' + K); if(n) n.textContent = compte[k];
+    const a = document.getElementById('ha' + K);
+    if(a){ a.hidden = !alerte[k]; a.textContent = alerte[k] + ' à voir'; }
+  });
+  const nf = document.getElementById('hnFlash'); if(nf) nf.textContent = (NB_FLASH === null ? '·' : NB_FLASH);
+  const np = document.getElementById('hnProspects'); if(np) np.textContent = (NB_PROSPECTS === null ? '·' : NB_PROSPECTS);
+  const ap = document.getElementById('haProspects');
+  if(ap){ ap.hidden = !NB_PROS_ACTION; ap.textContent = NB_PROS_ACTION + ' à faire'; }
+}
+
 function estParent(r){
   return String(r && r.page_cible || '').indexOf('protocole-parents') === 0;
 }
@@ -2230,6 +2329,7 @@ function rendreRepertoire(garderFiltre){
   /* Ceux qui réclament quelque chose remontent : un répertoire qui ne hiérarchise pas
      ne fait que déplacer le problème du défilement. */
   const vus = DOSSIERS.map((d, i) => ({d:d, i:i}))
+    .filter(x => !FILTRE_PROTO || x.d.proto === FILTRE_PROTO)
     .filter(x => !q || (x.d.nom + ' ' + x.d.sport + ' ' + x.d.code).toLowerCase().indexOf(q) > -1)
     .sort((a, b) => (b.d.urgent - a.d.urgent) || (b.d.attente - a.d.attente)
                  || a.d.nom.localeCompare(b.d.nom, 'fr'));
@@ -2240,7 +2340,8 @@ function rendreRepertoire(garderFiltre){
 
   h += '<div class="rep-liste">';
   if(!vus.length){
-    h += '<div class="rep-vide">Aucun sportif ne correspond à cette recherche.</div>';
+    h += '<div class="rep-vide">' + (q ? 'Aucun sportif ne correspond à cette recherche.'
+         : 'Aucun client sur ce protocole pour le moment.') + '</div>';
   }else{
     vus.forEach(x => {
       const d = x.d;
@@ -2261,6 +2362,11 @@ function rendreRepertoire(garderFiltre){
   }
   h += '</div>';
   grid.innerHTML = h;
+  const cpt = document.getElementById('count');
+  if(cpt && FILTRE_PROTO){
+    const n = DOSSIERS.filter(d => d.proto === FILTRE_PROTO).length;
+    cpt.textContent = n + (n > 1 ? ' clients' : ' client');
+  }
 
   const ch = document.getElementById('repChercher');
   if(ch){
@@ -2437,7 +2543,7 @@ function ouvrirDossier(i){
   if(!d) return;
   const grid = document.getElementById('grid');
   grid.innerHTML = '<button type="button" class="retour" onclick="rendreRepertoire()">'
-    + '\u2039 Tous mes sportifs</button>' + d.html;
+    + '\u2039 Retour à la liste</button>' + d.html;
   /* Les lecteurs audio viennent d'être recréés : il faut les rebrancher, sinon lancer un
      vocal ne le marquerait plus comme écouté. */
   brancherVocaux();

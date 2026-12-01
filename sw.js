@@ -16,10 +16,10 @@
 
    Les pages passent par le réseau d'abord : une mise à jour arrive dès l'ouverture
    suivante. Pour forcer aussi le rafraîchissement des scripts et des images, changer
-   le numéro de CACHE ci-dessous (v6 depuis le 30 novembre 2026 : le Flash ne s'installe
+   le numéro de CACHE ci-dessous (v7 depuis le 1er décembre 2026 : bilan des 3 mois en deux étapes. v6 : le Flash ne s'installe
    plus en icône, on y entre uniquement en scannant l'étiquette de la gourde).
    ===================================================================================== */
-var CACHE = 'axe-flash-v6';
+var CACHE = 'axe-flash-v7';
 
 var FICHIERS = [
   '/flash.html',
