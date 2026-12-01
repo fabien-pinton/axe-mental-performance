@@ -630,6 +630,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
 <script src="briques.js"></script>
 <script src="rdv.js"></script>
 <script src="axe-mental-clair.js"></script>
+<script src="axe-portes.js"></script>
 </head>
 <body>
 
@@ -810,14 +811,19 @@ textarea:focus{outline:none;border-color:var(--gold)}
       </div>
       <div class="month-pill" id="monthPill">MOIS 1 · SEMAINE 1</div>
     </div>
+    <!-- en haut d'une porte : le retour à l'accueil, et ce qu'il y a à faire ici aujourd'hui -->
+    <div class="porte-tete" id="porteTete" data-porte="mental physique quotidien"></div>
     <!-- ce qu'il reste à faire aujourd'hui : rempli par renderTodo() -->
-    <div class="todo" id="todoBanner"></div>
+    <div class="todo" id="todoBanner" data-porte="accueil"></div>
+
+    <!-- les portes : Physique, Mental, Quotidien, avec ce qu'il reste à faire aujourd'hui -->
+    <div class="portes" id="portesZone" data-porte="accueil"></div>
 
     <!-- le rendez-vous du dimanche, rempli par AxeRdv -->
-    <div id="rdvZone"></div>
+    <div id="rdvZone" data-porte="mental"></div>
 
     <!-- juste sous les bandeaux : ce qui ne se planifie pas, mais qui doit rester à portée -->
-    <div class="raccourcis">
+    <div class="raccourcis" data-porte="accueil">
       <button class="racc" onclick="go('debrief')">
         <b>Tu as couru ?</b>
         <small>Ton débrief express, 30 secondes à chaud. C'est ce qui me sert le plus.</small>
@@ -828,55 +834,57 @@ textarea:focus{outline:none;border-color:var(--gold)}
       </button>
     </div>
 
-    <div class="profile-strip" id="profileStrip"></div>
 
-    <div class="vocal-direct">
+    <div class="vocal-direct" data-porte="accueil">
       <h3>UN MOT À TON PRÉPARATEUR</h3>
       <p>Une question, un doute, une bonne nouvelle : enregistre, il écoute et il te répond.</p>
       <div class="vocal" id="vocalLibre"></div>
     </div>
 
-    <!-- ses propres mots, ressortis par la page : une preuve, sa consigne, ses deux repères -->
-    <div class="bq-accueil" id="bqAccueil" style="display:none"></div>
 
-    <div class="strengths mental-only" id="strengths"></div>
 
-    <div class="crosscrawl" id="crossCrawl" style="display:none"></div>
+    <div class="crosscrawl" id="crossCrawl" data-porte="quotidien" style="display:none"></div>
 
-    <div class="action-bar" style="margin-top:22px;margin-bottom:34px">
-      <button class="act-btn start" onclick="go('start')"><span class="ab-ico">🚀</span><span><b>Devenir un boss du start</b><small>Mes jeux express, sans effort en plus</small></span></button>
-      <button class="act-btn comp" onclick="go('debrief')"><span class="ab-ico">🎤</span><span><b>Débrief express</b><small>Juste après une course, 30 secondes</small></span></button>
+    <div class="action-bar" data-porte="accueil quotidien" style="margin-top:22px;margin-bottom:34px">
+      <button class="act-btn start" data-porte="quotidien" style="grid-column:1/-1" onclick="go('start')"><span class="ab-ico">🚀</span><span><b>Devenir un boss du start</b><small>Mes jeux express, sans effort en plus</small></span></button>
+      <button class="act-btn comp" data-porte="aucune" onclick="go('debrief')"><span class="ab-ico">🎤</span><span><b>Débrief express</b><small>Juste après une course, 30 secondes</small></span></button>
     </div>
 
-    <div class="sim-panel" id="simPanel"></div>
+    <div class="sim-panel" id="simPanel" data-porte="accueil"></div>
     <div class="lock-banner" id="lockBanner" style="display:none"></div>
 
-    <div class="origin-banner" id="originBanner" style="display:none"></div>
+    <div class="origin-banner" id="originBanner" data-porte="mental physique" style="display:none"></div>
 
-    <div class="weeks" id="weekTabs"></div>
-    <p class="week-note serif" id="weekNote"></p>
+    <div class="weeks" id="weekTabs" data-porte="mental physique"></div>
+    <p class="week-note serif" id="weekNote" data-porte="mental physique"></p>
 
-    <div class="cols mental-only">
+    <div class="cols mental-only" data-porte="mental">
       <div>
         <div class="col-head"><span class="dot m"></span><h2>Mental</h2><small>l'axe du mois</small></div>
         <div id="mentalCol"></div>
       </div>
     </div>
 
-    <div style="text-align:center;margin-top:44px" id="reportCta">
+    <!-- côté mental, sous l'exercice : ce qu'il a construit et ce qui le décrit -->
+    <div class="strengths mental-only" id="strengths" data-porte="mental"></div>
+    <div class="bq-accueil" id="bqAccueil" data-porte="mental" style="display:none"></div>
+    <div class="profile-strip" id="profileStrip" data-porte="mental"></div>
+
+    <div style="text-align:center;margin-top:44px" id="reportCta" data-porte="accueil">
       <p class="serif" style="font-size:20px;font-style:italic;color:var(--dim);margin-bottom:18px">Fin du mois ? C'est l'heure du bilan.</p>
       <button class="btn gold" onclick="go('report')">Faire mon rapport mensuel</button>
     </div>
 
-    <div style="text-align:center;margin-top:22px" id="trimCta"></div>
+    <div style="text-align:center;margin-top:22px" id="trimCta" data-porte="accueil"></div>
 
-    <div class="action-bar">
+    <div class="action-bar" data-porte="accueil">
       <button class="act-btn comp" onclick="go('competition')"><span class="ab-ico">🏁</span><span><b>Ma semaine de compétition</b><small>Le protocole spécial jour J</small></span></button>
       <button class="act-btn" onclick="go('notes')"><span class="ab-ico">📓</span><span><b>Mon carnet</b><small>Revoir toutes mes notes</small></span></button>
       <a class="act-btn abo" id="btnAbonnement" target="_blank"><span class="ab-ico">⚙️</span><span><b>Gérer mon abonnement</b><small>Modifier ou résilier mon paiement</small></span></a>
     </div>
   </div>
 </section>
+<script>AxePortes.init({ portes:['mental','quotidien'] });</script>
 
 <!-- ============ SEMAINE DE COMPÉTITION ============ -->
 <section class="screen" id="competition">
@@ -1226,6 +1234,9 @@ async function axeInit(){
         if(sr.startRoutine) state.startRoutine = sr.startRoutine;
         if(Array.isArray(sr.startJournal)) state.startJournal = sr.startJournal;
         if(sr.rdv && typeof sr.rdv === 'object') state.rdv = sr.rdv;
+        // le jour où le film du soir et le boss du start ont été faits : ce qui est fait
+        // aujourd'hui sort du compte des portes, même après un changement d'appareil
+        if(sr.derniers && typeof sr.derniers === 'object') state.derniers = sr.derniers;
         // les réponses aux briques des exercices mentaux : preuves, consignes, chronos,
         // cases, notes sur 10. Un seul objet plat, qui porte aussi les mois précédents —
         // c'est lui qui permet à une preuve de mois 1 de ressortir au mois 3.
@@ -2340,7 +2351,7 @@ function pickMentalHebdo(){
   return {loc:ms.loc, dur:ms.dur, txt:ms.txt, rappel, code, niv};
 }
 
-const state={mental:{},sensoriel:{},prenom:'',age:16,level:'Régional',sport:'generique',qi:0,month:1,week:1,report:{},phoneRider:'',naissance:'',ccDays:{},ccMois:'',imageryDays:0,badgeCinema:false,noteMentaleFaite:false,startRoutine:{mot:'',geste:''},startJournal:[],rdv:{},
+const state={mental:{},sensoriel:{},prenom:'',age:16,level:'Régional',sport:'generique',qi:0,month:1,week:1,report:{},phoneRider:'',naissance:'',ccDays:{},ccMois:'',imageryDays:0,badgeCinema:false,noteMentaleFaite:false,derniers:{},startRoutine:{mot:'',geste:''},startJournal:[],rdv:{},
   bq:{},                // les briques des exercices mentaux : un objet plat, clés "m3|confiance|M1.preuve1"
   weekAuto:true,        // tant que vrai, la semaine affichée suit la vraie date (calcul auto) ; passe à false dès qu'un vrai pilote clique lui-même sur un onglet SEM
   signupDay:4,          // jour d'inscription simulé (le 4 par défaut)
@@ -2809,6 +2820,7 @@ if(window.AxeRdv){
     // champ : reconstruire le bandeau pendant la frappe ferme le clavier du téléphone.
     enregistrer: function(){
       debounceEnregistrerSuiviRituel();
+      try{ majPortes(); }catch(e){}
       if(window.AxeRdv && AxeRdv.saisie && AxeRdv.saisie()) return;
       try{ renderTodo(); }catch(e){}
     }
@@ -2952,6 +2964,7 @@ async function axeEnregistrerSuiviRituel(){
     startRoutine: state.startRoutine,
     startJournal: state.startJournal,
     rdv: state.rdv,
+    derniers: state.derniers || {},
     bq: state.bq
   };
   try{
@@ -3284,6 +3297,7 @@ function caseRituelDuJour(){
   return (j >= 1 && j <= 21) ? j : 0;
 }
 function allerVers(id){
+  if(window.AxePortes) AxePortes.montrer(id);
   const el = document.getElementById(id);
   if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
 }
@@ -3360,10 +3374,76 @@ function fermerAide(){
   if(d) d.remove();
 }
 
+/* Le jour (AAAA-MM-JJ) de la date de référence : la vraie date, ou la date simulée en démo. */
+function isoJour(d){
+  d = d || dateRef() || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+/* Il ne refait pas un film du soir ou un boss du start deux fois le même jour : dès qu'il
+   en valide un, il sort du compte jusqu'au lendemain (comme une case du rituel). */
+function marquerFaitAujourdhui(quoi){
+  if(!state.derniers || typeof state.derniers !== 'object') state.derniers = {};
+  state.derniers[quoi] = isoJour();
+}
+/* Ce qu'il reste à faire AUJOURD'HUI, rangé par porte. C'est ce qui donne les chiffres
+   de l'accueil. Rien d'autre n'y entre : uniquement ce qui est dû aujourd'hui et pas fait. */
+function lignesDuJour(){
+  const out = { quotidien:[], mental:[], physique:[], hier:{ quotidien:[], physique:[] }, etat:'ok' };
+  if(!estDemarre()){ out.etat = 'attente'; return out; }
+  if(estSonAnniversaire()){ out.etat = 'pause'; return out; }
+  const auj = isoJour(), der = state.derniers || {};
+
+  // QUOTIDIEN : le rituel des 21 jours le matin, le film du soir, le boss du start
+  const caseJour = caseRituelDuJour();
+  if(caseJour && !state.ccDays[caseJour]){
+    out.quotidien.push({ titre:'Ton cross crawl du matin', court:'Cross crawl',
+                         sous:'Case ' + caseJour + ' du rituel des 21 jours, pas encore cochée', aller:'crossCrawl' });
+  }
+  if(state.imageryDays < 7 && der.film !== auj){
+    out.quotidien.push({ titre:'Ton film du soir', court:'Film du soir',
+                         sous:state.imageryDays + ' soir' + (state.imageryDays>1?'s':'') + ' sur 7 ce mois-ci, à faire le soir dans ton lit',
+                         ecran:'start' });
+  }
+  const bRoutine = !!(state.startRoutine.mot && state.startRoutine.geste);
+  const bJournal = state.startJournal.length >= 3;
+  // s'il ne lui manque que les 7 soirs, c'est le film qui le rappelle : pas de doublon
+  if(!(bRoutine && bJournal) && der.boss !== auj){
+    out.quotidien.push({ titre:'Deviens un boss du start', court:'Boss du start',
+                         sous: !bRoutine ? 'Crée ton rituel d\'avant-départ, une seule fois et il est à toi'
+                                         : 'Ton carnet : ' + state.startJournal.length + ' sur 3, à remplir après ta prochaine compétition',
+                         ecran:'start' });
+  }
+
+  // MENTAL : le rendez-vous du dimanche, tant qu'il n'est pas fait
+  try{
+    if(window.AxeRdv){
+      const e = AxeRdv.etat();
+      if(e && e.statut !== 'fait'){
+        out.mental.push({ titre: e.statut === 'retard' ? 'Ton rendez-vous du dimanche, à rattraper' : 'Ton rendez-vous du dimanche',
+                          court:'Rendez-vous du dimanche',
+                          sous: e.statut === 'retard' ? 'Celui du ' + e.joli + ' n\'est pas encore fait. Un quart d\'heure suffit.'
+                                                      : 'Un quart d\'heure, d\'ici dimanche soir',
+                          aller:'rdvZone' });
+      }
+    }
+  }catch(e){}
+
+  // ce qui est resté en plan hier : montré dans sa porte, sans compter dans le chiffre
+  manquesDHier().forEach(function(l){
+    (l.aller === 'crossCrawl' ? out.hier.quotidien : out.hier.physique).push(l);
+  });
+  return out;
+}
+function majPortes(){
+  if(window.AxePortes) AxePortes.maj(lignesDuJour());
+}
+
 function renderTodo(){
   renderRdv();
+  majPortes();
   const zone = document.getElementById('todoBanner');
   if(!zone) return;
+  // tant que le programme n'a pas démarré, il n'y a rien à faire : on n'affiche rien
   if(!estDemarre()){ zone.innerHTML = ''; return; }
 
   // Le jour de son anniversaire, le protocole s'arrête. Rien à cocher, rien à rattraper.
@@ -3384,6 +3464,8 @@ function renderTodo(){
 
   let html = '';
 
+  // le bilan de fin de mois, dès que sa fenêtre s'ouvre : c'est ce qui conditionne
+  // le mois suivant, il reste tout en haut de l'accueil
   if(rapportOuvert()){
     const j = joursRestantsBilan();
     const txt = j <= 0 ? "C'est le dernier jour pour envoyer ton bilan du mois."
@@ -3394,64 +3476,28 @@ function renderTodo(){
           + '<small>C\'est lui qui construit ton mois prochain. Compte cinq minutes.</small></span>'
           + '</button>';
   }
-
-  const lignes = [];
-  const caseJour = caseRituelDuJour();
-  if(caseJour && !state.ccDays[caseJour]){
-    lignes.push({ titre:'Ton cross crawl du matin',
-                  sous:'Case ' + caseJour + ' du rituel, pas encore cochée', aller:'crossCrawl' });
-  }
-  // l'exercice mental du mois : il n'a rien à cocher, c'est sa note qui fait foi.
-  /* La mission mentale de la semaine. Ce n'est pas un geste quotidien : on ne la rappelle
-     donc pas chaque matin, ce serait un reproche plutôt qu'un rappel. À partir du jeudi,
-     si elle n'est pas marquée faite, la page le dit — il reste trois jours pour la faire. */
-  /* Plus de rappel séparé pour la mission : depuis novembre, elle est le troisième temps
-     du rendez-vous du dimanche, et c'est lui qui relance. Deux rappels hebdomadaires
-     concurrents faisaient décrocher au lieu d'aider. */
-  if(state.imageryDays < 7){
-    lignes.push({ titre:'Ton film du start',
-                  sous:state.imageryDays + ' soir' + (state.imageryDays>1?'s':'') + ' sur 7 ce mois-ci, à faire le soir dans ton lit',
-                  ecran:'start' });
-  }
-  const bossFait = (state.imageryDays >= 7 || state.badgeCinema === true)
-                && !!(state.startRoutine.mot && state.startRoutine.geste)
-                && state.startJournal.length >= 3;
-  if(!bossFait){
-    lignes.push({ titre:'Deviens un boss du start',
-                  sous:'Tes badges ne sont pas tous débloqués', ecran:'start' });
+  // le bilan des 3 mois, au même endroit, quand c'est sa période
+  if(trimestreOuvert()){
+    html += '<button class="todo-bilan" style="margin-top:' + (html ? '10px' : '0') + '" onclick="go(\'trimestre\')">'
+          + '<span><b>Ton bilan des 3 mois est ouvert.</b>'
+          + '<small>Trois mois de travail, vus d\'un coup.</small></span>'
+          + '</button>';
   }
 
-  if(lignes.length){
-    html += '<div class="todo-box"><div class="todo-head">À faire aujourd\'hui</div>';
-    lignes.forEach(function(l){
-      const action = l.ecran ? ('go(\'' + l.ecran + '\')') : ('allerVers(\'' + l.aller + '\')');
-      html += '<button class="todo-line" onclick="' + action + '">'
-            + '<span class="tl-txt">' + l.titre + '<small>' + l.sous + '</small></span>'
-            + '<span class="tl-go">→</span></button>';
-    });
-    html += '</div>';
-  } else if(!rapportOuvert()){
+  // tout est fait dans toutes les portes : on le lui dit, une ligne
+  const d = lignesDuJour();
+  const total = d.quotidien.length + d.mental.length + d.physique.length;
+  if(!total && !html){
     html += '<div class="todo-box"><div class="todo-fini">'
           + '<span><b>Tout est fait aujourd\'hui, à demain.</b>'
           + '<small>C\'est la régularité qui construit le mois, pas les gros jours.</small></span>'
           + '</div></div>';
   }
 
-  const hier = manquesDHier();
-  if(hier.length){
-    html += '<div class="todo-box hier"><div class="todo-head">Hier, tu n\'as pas validé</div>';
-    hier.forEach(function(l){
-      html += '<button class="todo-line" onclick="allerVers(\'' + l.aller + '\')">'
-            + '<span class="tl-txt">' + l.titre + '<small>' + l.sous + '</small></span>'
-            + '<span class="tl-go">→</span></button>';
-    });
-    html += '</div>';
-  }
-
   zone.innerHTML = html;
 }
 function addImagery(){
-  if(state.imageryDays<7)state.imageryDays++;
+  if(state.imageryDays<7){ state.imageryDays++; marquerFaitAujourdhui('film'); }
   // le badge, lui, se garde à vie : le compteur repart chaque mois, pas la fierté
   if(state.imageryDays>=7) state.badgeCinema = true;
   renderStart();
@@ -3465,6 +3511,7 @@ function saveRoutine(){
   const nowComplete = !!(state.startRoutine.mot && state.startRoutine.geste);
   // ne re-render que si l'état de complétude change (badge/preview), sinon on garderait le focus perdu
   if(wasComplete!==nowComplete)renderStart();
+  if(!wasComplete && nowComplete){ marquerFaitAujourdhui('boss'); renderTodo(); }
   debounceEnregistrerSuiviRituel();
 }
 function addJournal(){
@@ -3472,8 +3519,10 @@ function addJournal(){
   const v=inp.value.trim();
   if(!v)return;
   state.startJournal.push(v);
+  marquerFaitAujourdhui('boss');
   debounceEnregistrerSuiviRituel();
   renderStart();
+  renderTodo();
 }
 function renderSimPanel(){
   const p=document.getElementById('simPanel');
@@ -3593,7 +3642,8 @@ function buildProgram(){
     cta.style.display='block';
     cta.innerHTML='<p class="serif" style="font-size:18px;font-style:italic;color:var(--dim)">Ton rapport de ce mois est bien envoyé. Rendez-vous dans les 7 derniers jours du mois prochain pour le suivant.</p>';
   }else if(rapportOuvert()){
-    cta.style.display='block';
+    // ouvert : le bouton est déjà tout en haut de l'accueil, on ne le répète pas en bas
+    cta.style.display='none';
     cta.innerHTML='<p class="serif" style="font-size:20px;font-style:italic;color:var(--dim);margin-bottom:18px">Fin du mois ? C\'est l\'heure du bilan.</p><button class="btn gold" onclick="go(\'report\')">Faire mon rapport mensuel</button>';
   }else{
     cta.style.display='block';
@@ -3605,7 +3655,7 @@ function buildProgram(){
   if(!started){
     trimCta.style.display='none';
   }else if(trimestreOuvert()){
-    trimCta.style.display='block';
+    trimCta.style.display='none';   // ouvert : il est en haut de l'accueil
     trimCta.innerHTML='<button class="act-btn" onclick="go(\'trimestre\')" style="display:inline-flex;max-width:420px;margin:0 auto"><span class="ab-ico">📈</span><span><b>Mon bilan des 3 mois</b><small>Trois mois de travail, vus d\'un coup</small></span></button>';
   }else{
     trimCta.style.display='block';
