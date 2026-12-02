@@ -3553,8 +3553,11 @@ const PROFILS_SPECIFIQUES = {
   // et percussion forte au démarrage : il a déjà le geste, il lui manque ce qu'il met
   // dedans. Le coach oriente donc tout son physique sur la mise en action. À cet âge il n'y
   // a pas de muscle à prendre, seulement du recrutement à gagner : peu de répétitions, à
-  // intention maximale, et de longues récupérations. Deux séances, mercredi et samedi.
-  'lenzo21v': { objectif:'start' },
+  // intention maximale, et de longues récupérations. Deux séances, jeudi et dimanche.
+  // Décembre 2026 : période d'hiver, plus aucune compétition jusqu'à la reprise. Le coach
+  // durcit : bloc start plus long, un troisième mouvement de start (côte ou vélo), une
+  // répétition de plus sur le reste. Les récupérations, elles, ne raccourcissent pas.
+  'lenzo21v': { objectif:'start', hiver:{ fin:'2027-02-28' } },
 };
 function profilSpecifique(){
   return PROFILS_SPECIFIQUES[(axeCode||'').toLowerCase()] || {};
@@ -3667,6 +3670,14 @@ function cranActif(){
             + '-' + String(d.getDate()).padStart(2,'0');
   return iso >= CRAN_DEBUT;
 }
+/* Période d'hiver posée par le coach : pas de compétition, on peut charger. Elle s'arrête
+   d'elle-même à sa date de fin, jamais pendant une saison de courses. Jamais pour un profil
+   médical allégé. */
+function hiverActif(){
+  const h = profilSpecifique().hiver;
+  if(!h || profilSpecifique().allege) return false;
+  return isoJour() <= (h.fin || '');
+}
 function bandeStart(){
   const a = state.age || 13;
   return a <= 13 ? 'jeune' : a <= 16 ? 'ado' : 'fort';
@@ -3683,6 +3694,14 @@ function doseStart(bande, relache, allege){
   if(allege && palierAllege() >= 2)
                         return {sJ:s(4), rJ:3, repJ:'2 min 30', sT:s(4), rT:5,  repT:'2 min'};
   if(allege)            return {sJ:s(3), rJ:3, repJ:'2 min 30', sT:s(3), rT:5,  repT:'2 min'};
+  /* Hiver : deux séries de plus sur les jambes, une de plus sur le tirage. Les répétitions
+     par série ne bougent pas, les repos non plus : on ajoute du travail de qualité, pas de
+     la fatigue. */
+  if(hiverActif()){
+    if(bande === 'jeune') return {sJ:s(6), rJ:3, repJ:'2 min',    sT:s(4), rT:5,  repT:'90 s'};
+    if(bande === 'ado')   return {sJ:s(7), rJ:3, repJ:'2 min',    sT:s(5), rT:6,  repT:'90 s'};
+    return                       {sJ:s(7), rJ:4, repJ:'2 min 30', sT:s(5), rT:6,  repT:'2 min'};
+  }
   if(bande === 'jeune') return {sJ:s(4), rJ:3, repJ:'2 min',    sT:s(3), rT:5,  repT:'90 s'};
   if(bande === 'ado')   return {sJ:s(5), rJ:3, repJ:'2 min',    sT:s(4), rT:6,  repT:'90 s'};
   return                       {sJ:s(5), rJ:4, repJ:'2 min 30', sT:s(4), rT:6,  repT:'2 min'};
@@ -3777,6 +3796,29 @@ function blocStart(indexSeance, relache){
     c: mt.c,
     poids: pastille(mt)});
 
+  /* Hiver : un troisième mouvement de start, la mise en action en vrai, une séance sur
+     deux en côte, l'autre sur le vélo (pour les sports qui en ont un). */
+  if(hiverActif()){
+    const velo = state.sport === 'bmx';
+    const enCote = !velo || ((indexSeance + state.week) % 2 === 0);
+    const nb = Math.max(3, 5 - (relache ? 1 : 0));
+    out.push(enCote ? {
+      n:"Start · Départ en côte 15 mètres",
+      d: nb + " × 1 départ · intention maximale · repos 2 min 30 · retour en marchant",
+      c:"Trouve une rue calme, un chemin ou une butte en légère montée. Immobile, un pied devant, "
+       + "tu pars à fond sur 15 mètres, pas plus. La pente t'oblige à pousser fort à chaque appui : "
+       + "c'est exactement la force qui manque dans les premiers mètres. Tu redescends en marchant, "
+       + "et tu ne repars que quand ta respiration est revenue au calme."
+    } : {
+      n:"Start · Départs arrêtés sur le vélo",
+      d: nb + " × 8 coups de pédale · à l'arrêt complet, en danseuse · repos 3 min",
+      c:"Sur un parking vide ou sur la piste, jamais sur la route. Arrêt complet, pédale avant "
+       + "en haut, les deux mains sur le guidon. Tu pars le plus fort possible, en tirant sur le "
+       + "guidon en même temps que tu écrases la pédale, et tu comptes huit coups de pédale. Puis "
+       + "tu roules tranquillement jusqu'au repos suivant. Trois minutes entières : sans "
+       + "récupération complète, tu travailles ton souffle et plus ta puissance."
+    });
+  }
   return out;
 }
 /* La phrase qui explique le bloc, sous la colonne physique. */
@@ -3800,7 +3842,15 @@ function motStart(){
       + 'explosivité, puissance, vitesse. Les séances de force et de gainage reviennent moins '
       + 'souvent, elles ne disparaissent pas : sans elles il n\'y aurait rien sur quoi pousser.'
     : '';
-  return '<p class="phys-weight-note">' + base + fin + obj + '</p>';
+  const hiv = hiverActif()
+    ? '</p><p class="phys-weight-note"><b>Période d\'hiver : on durcit.</b> Plus de compétition avant la reprise, '
+      + 'c\'est le moment de construire. Ton bloc start passe à plus de séries, un troisième mouvement '
+      + 's\'ajoute (des départs en côte, ou des départs arrêtés sur le vélo), et le reste de la séance '
+      + 'prend une répétition de plus. Ce qui ne change pas : les récupérations restent longues. '
+      + 'Ce sont elles qui te permettent de mettre le maximum dans chaque départ, et c\'est ça qui '
+      + 'fait monter les watts. Une répétition lente ne compte pas : tu arrêtes la série.'
+    : '';
+  return '<p class="phys-weight-note">' + base + fin + obj + hiv + '</p>';
 }
 
 /* Le cran sur le RESTE de la séance. Volontairement modeste, et jamais empilé :
@@ -3811,12 +3861,15 @@ function motStart(){
 function cranSurLeReste(){
   if(!cranActif()) return false;
   if(profilSpecifique().allege) return false;
+  if(hiverActif()) return true;   // hiver posé par le coach : le cran vaut aussi avant 14 ans
   if(state.level === 'National') return false;
   return (state.age || 13) >= 14;
 }
 function monterDUnCran(d){
   let t = d.replace(/×\s*(\d+)(\s*s\b)?/, (m, n, sec) =>
     sec ? '× ' + ((+n) + 5) + ' s' : '× ' + ((+n) + 1));
+  // en hiver, la répétition de plus suffit : on ne raccourcit pas les repos d'un travail explosif
+  if(hiverActif()) return t;
   const s = reposEnSecondes(t);
   if(s){
     const v = Math.max(45, Math.round(s * 0.9 / 15) * 15);
@@ -5242,7 +5295,7 @@ function renderWeek(started){
     if(cranActif() && p.moves){
       p.moves = blocStart(i, isRelache).concat(p.moves);
       p.desc = 'Ton bloc start, puis ' + lowerFirst(p.desc);
-      if(p.dur) p.dur = p.dur.replace(/(\d+)\s*min/, (m, n) => (+n + (isRelache ? 8 : 12)) + ' min');
+      if(p.dur) p.dur = p.dur.replace(/(\d+)\s*min/, (m, n) => (+n + (isRelache ? 8 : 12) + (hiverActif() ? 15 : 0)) + ' min');
     }
     // profil spécifique : bloc barre de traction ajouté à la séance (volume déjà calibré,
     // il ne repasse donc pas par les ajustements de séries ci-dessus)
@@ -5284,7 +5337,7 @@ function renderWeek(started){
     if(cranActif()){
       html += motStart();
       if(cranSurLeReste()){
-        html += '<p class="phys-weight-note">Le reste de la séance monte aussi d\'un cran : '
+        html += hiverActif() ? '' : '<p class="phys-weight-note">Le reste de la séance monte aussi d\'un cran : '
               + 'une répétition de plus sur chaque mouvement et des repos un peu plus courts. '
               + 'La forme passe avant le compte — une répétition propre de moins vaut mieux '
               + 'qu\'une de plus bâclée.</p>';
