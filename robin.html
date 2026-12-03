@@ -184,6 +184,14 @@ h1.titre{font-family:'Bebas Neue';font-size:46px;letter-spacing:.015em;line-heig
 .test p{font-size:14px;color:var(--dim)}
 .test .ch{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
 .test .ch div{flex:1;min-width:140px}
+/* l'évolution des deux mesures, sous les champs */
+.evol{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.evol .g{flex:1;min-width:220px;border:1px solid var(--line, rgba(26,22,18,.14));border-radius:5px;padding:10px 12px 8px}
+.evol .g b{font-family:'Bebas Neue';font-size:16px;letter-spacing:.05em;margin:0}
+.evol .g svg{display:block;width:100%;height:auto;margin-top:4px}
+.evol .g small{display:block;font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.4}
+.evol .g small i{font-style:normal;font-weight:700}
+.evol .g small i.mieux{color:#5D6F4A}.evol .g small i.moins{color:#7A3B2E}
 .test .ch span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--pale);font-weight:700;margin-bottom:4px}
 .test .ch input{width:100%;padding:9px;font-size:15px;font-family:inherit;text-align:center;
@@ -943,7 +951,73 @@ function carteTest(n){
       + 'data-test="s'+n+'" data-champ="saut" value="'+(t.saut||'')+'" placeholder="—"></div>'
     + '<div><span>1<sup>re</sup> ligne droite (s)</span><input type="number" inputmode="decimal" step="0.01" '
       + 'data-test="s'+n+'" data-champ="temps" value="'+(t.temps||'')+'" placeholder="—"></div>'
-    + '</div></div>';
+    + '</div>'
+    + '<div class="evol" id="evolTests">' + grapheTests() + '</div>'
+    + '</div>';
+}
+
+/* Les deux mesures, mesure après mesure. Le saut doit monter, le temps doit descendre :
+   chaque courbe dit en clair si c'est mieux ou moins bien que la fois d'avant et que la
+   toute première. */
+function virgule(v, dec){ return String(dec ? v.toFixed(dec) : v).replace('.', ','); }
+function grapheTests(){
+  const ordre = Object.keys(P.tests).map(function(k){ return Number(k.slice(1)); })
+    .filter(function(n){ return n > 0; }).sort(function(a, b){ return a - b; });
+  function serie(champ){
+    return ordre.filter(function(n){ const v = (P.tests['s'+n] || {})[champ];
+      return typeof v === 'number' && v > 0; })
+      .map(function(n){ return { n:n, v:P.tests['s'+n][champ] }; });
+  }
+  function courbe(titre, champ, unite, dec, plusHautMieux, couleur){
+    const pts = serie(champ);
+    let h = '<div class="g"><b>' + titre + '</b>'
+      + '<small style="margin-top:0">' + (champ === 'temps' ? 'Plus la courbe descend, plus tu vas vite.'
+                                                             : 'Plus la courbe monte, plus tu sautes haut.') + '</small>';
+    if(!pts.length){
+      return h + '<small>Pas encore de mesure. Ta première valeur sera ton point de départ.</small></div>';
+    }
+    const W = 300, H = 112, gx = 26, dx = 22, hy = 24, by = 26;
+    let min = Math.min.apply(null, pts.map(function(p){ return p.v; }));
+    let max = Math.max.apply(null, pts.map(function(p){ return p.v; }));
+    if(max === min){ const m = Math.max(Math.abs(max) * 0.05, 1); min -= m; max += m; }
+    const pad = (max - min) * 0.15; min -= pad; max += pad;
+    const x = function(i){ return pts.length === 1 ? W / 2 : gx + i * (W - gx - dx) / (pts.length - 1); };
+    const y = function(v){ return hy + (max - v) * (H - hy - by) / (max - min); };
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + titre + '">'
+      + '<line x1="0" x2="' + W + '" y1="' + (H - by + 6) + '" y2="' + (H - by + 6) + '" stroke="rgba(26,22,18,.14)"/>';
+    if(pts.length > 1){
+      svg += '<polyline fill="none" stroke="' + couleur + '" stroke-width="2.5" stroke-linejoin="round" points="'
+        + pts.map(function(p, i){ return x(i).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"/>';
+    }
+    pts.forEach(function(p, i){
+      const der = i === pts.length - 1;
+      svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + (der ? 5 : 4)
+        + '" fill="' + (der ? couleur : '#fff') + '" stroke="' + couleur + '" stroke-width="2"/>'
+        + '<text x="' + x(i).toFixed(1) + '" y="' + (y(p.v) - 10).toFixed(1) + '" text-anchor="middle" '
+        + 'font-size="13" font-weight="700" fill="#1A1612" font-family="DM Sans, sans-serif">'
+        + virgule(p.v, dec) + '</text>'
+        + '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" '
+        + 'fill="rgba(26,22,18,.55)" font-family="DM Sans, sans-serif">Sem. ' + p.n + '</text>';
+    });
+    svg += '</svg>';
+    h += svg;
+    if(pts.length === 1){
+      return h + '<small>Ton point de départ. La courbe se dessine à la prochaine mesure.</small></div>';
+    }
+    function ecart(a, b){
+      const d = b - a, abs = Math.abs(d);
+      if(abs < (dec ? 0.005 : 0.5)) return '<i>pareil</i>';
+      const mieux = plusHautMieux ? d > 0 : d < 0;
+      return '<i class="' + (mieux ? 'mieux' : 'moins') + '">' + (d > 0 ? '+' : '−') + virgule(abs, dec) + ' ' + unite
+        + (champ === 'temps' ? (mieux ? ', plus rapide' : ', plus lent') : (mieux ? ', plus haut' : ', moins haut')) + '</i>';
+    }
+    const der = pts[pts.length - 1], prec = pts[pts.length - 2], prem = pts[0];
+    h += '<small>Depuis la dernière mesure : ' + ecart(prec.v, der.v)
+      + (pts.length > 2 ? '<br>Depuis la semaine ' + prem.n + ' : ' + ecart(prem.v, der.v) : '') + '</small>';
+    return h + '</div>';
+  }
+  return courbe('Saut vertical', 'saut', 'cm', 0, true, '#A8852A')
+       + courbe('1re ligne droite', 'temps', 's', 2, false, '#7A3B2E');
 }
 
 function carteJour(j, a, sem, bl){
@@ -1378,6 +1452,8 @@ function brancher(){
       P.tests[s] = P.tests[s] || {};
       if(i.value === '') delete P.tests[s][c]; else P.tests[s][c] = Number(i.value);
       enregistrer();
+      const ev = document.getElementById('evolTests');
+      if(ev) ev.innerHTML = grapheTests();
     });
   });
 }
