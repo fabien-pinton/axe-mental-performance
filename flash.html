@@ -203,8 +203,8 @@ function ecranAccueil(){
 function ecranActivation(msg){
   vue.innerHTML =
     '<h1>Première connexion</h1>'
-  + '<p class="sous">Entre le code d’activation reçu par mail avec ta commande. '
-  + 'Il ne sert qu’une fois.</p>'
+  + '<p class="sous">Entre le code d’activation reçu par mail avec ta commande, '
+  + 'ou écrit sur la carte glissée avec ta gourde. Il ne sert qu’une fois.</p>'
   + '<label for="ac">Code d’activation</label>'
   + '<input type="text" id="ac" class="code" autocomplete="off" autocapitalize="characters" '
   + 'spellcheck="false" enterkeyhint="go" placeholder="AXE-0000-000">'
@@ -217,7 +217,7 @@ function ecranActivation(msg){
     document.getElementById('e').textContent='Vérification…';
     rpc('flash_verifier_activation',{code_p:v}).then(function(r){
       if(!r||!r.ok){ document.getElementById('e').textContent =
-        'Ce code d’activation n’est pas reconnu. Vérifie-le sur ton mail.'; return; }
+        'Ce code d’activation n’est pas reconnu. Vérifie-le sur ton mail ou sur ta carte.'; return; }
       if(r.deja){ document.getElementById('e').textContent =
         'Cette gourde est déjà activée. Entre plutôt ton code personnel.'; return; }
       ecranChoix(v,r);
@@ -245,12 +245,22 @@ function ecranChoix(activation, info, msg){
   + 'spellcheck="false" placeholder="' + esc(sugg||'TONCODE') + '" value="' + esc(sugg) + '">'
   + '<label for="p">Prénom du sportif</label><input type="text" id="p" value="' + esc(info.prenom||'') + '">'
   + '<label for="nm">Nom</label><input type="text" id="nm" value="' + esc(info.nom||'') + '">'
-  + '<label for="sp">Sport</label><input type="text" id="sp" value="' + esc(info.sport||'') + '">'
-  + '<label for="ag">Âge</label><input type="number" id="ag" min="6" max="90" value="' + (info.age||'') + '">'
+  + '<label for="sp">Sport *</label><input type="text" id="sp" placeholder="Football, BMX, natation…" value="' + esc(info.sport||'') + '">'
+  + '<label for="ag">Âge *</label><input type="number" id="ag" min="6" max="90" inputmode="numeric" value="' + (info.age||'') + '">'
+  + '<p class="note">Le sport et l’âge sont obligatoires : c’est sur eux que le protocole règle chaque action.</p>'
   + '<label for="nv">Niveau</label><select id="nv">'
   + ['Loisir','Départemental','Régional','National'].map(function(x){
       return '<option' + (x===info.niveau?' selected':'') + '>' + x + '</option>'; }).join('')
   + '</select>'
+  /* Acheté en magasin : on n'a aucun e-mail. On le propose, sans l'exiger, et l'accord
+     pour recevoir des nouvelles est une case à cocher soi-même, jamais cochée d'avance. */
+  + (info.mail ? '' :
+      '<label for="em">Ton e-mail (facultatif)</label>'
+    + '<input type="email" id="em" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="prenom@exemple.fr">'
+    + '<div class="garder"><input type="checkbox" id="opt">'
+    + '<label for="opt" style="margin:0;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:400">'
+    + 'J’accepte de recevoir des nouvelles d’AXE par e-mail. Je peux arrêter quand je veux.</label></div>'
+    + '<p class="note">Moins de 15 ans : demande à un parent de mettre son e-mail à lui.</p>')
   + '<div class="garder"><input type="checkbox" id="mem" checked>'
   + '<label for="mem" style="margin:0;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:400">'
   + 'Retenir ce code sur ce téléphone, pour ne plus avoir à le taper</label></div>'
@@ -261,12 +271,19 @@ function ecranChoix(activation, info, msg){
     var e=document.getElementById('e');
     if(v.length<4){ e.textContent='Ton code doit faire au moins 4 caractères.'; return; }
     if(!/^[A-Z0-9-]{4,24}$/.test(v)){ e.textContent='Lettres, chiffres et tirets seulement.'; return; }
+    var spv=(document.getElementById('sp').value||'').trim();
+    var agv=parseInt(document.getElementById('ag').value,10);
+    if(!spv){ e.textContent='Indique ton sport : le protocole s’adapte à lui.'; document.getElementById('sp').focus(); return; }
+    if(!agv || agv<6 || agv>90){ e.textContent='Indique ton âge : les actions ne sont pas les mêmes à 10 ans et à 30 ans.'; document.getElementById('ag').focus(); return; }
+    var emEl=document.getElementById('em'), em=emEl ? (emEl.value||'').trim() : '';
+    if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ e.textContent='Cet e-mail ne semble pas complet. Corrige-le ou laisse le champ vide.'; emEl.focus(); return; }
+    var opt=!!(document.getElementById('opt') && document.getElementById('opt').checked && em);
     e.textContent='Activation…';
     rpc('flash_activer',{ activation_p:activation, choisi_p:v,
       prenom_p:document.getElementById('p').value, nom_p:document.getElementById('nm').value,
-      sport_p:document.getElementById('sp').value,
-      age_p:parseInt(document.getElementById('ag').value,10)||null,
-      niveau_p:document.getElementById('nv').value }).then(function(r){
+      sport_p:spv, age_p:agv,
+      niveau_p:document.getElementById('nv').value,
+      email_p:em||null, optin_p:opt }).then(function(r){
       if(!r||!r.ok){
         e.textContent = (r&&r.err==='pris') ? 'Ce code est déjà pris. Essaie-en un autre.'
                       : 'Ça n’a pas marché. Réessaie dans un instant.';
