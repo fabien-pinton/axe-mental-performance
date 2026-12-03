@@ -4984,12 +4984,14 @@ function renderTodo(){
   // le mois suivant, il reste tout en haut de l'accueil
   if(rapportOuvert()){
     const j = joursRestantsBilan();
-    const txt = j <= 0 ? "C'est le dernier jour pour envoyer ton bilan du mois."
+    const enRetard = !!(state.startDate && dateRef() > addDays(finDeMois(state.startDate), 1));
+    const txt = enRetard ? "Ton bilan du mois n'est pas encore arrivé. Envoie-le maintenant."
+              : j <= 0 ? "C'est le dernier jour pour envoyer ton bilan du mois."
               : j === 1 ? "Il te reste 1 jour pour envoyer ton bilan du mois."
               : "Il te reste " + j + " jours pour envoyer ton bilan du mois.";
     html += '<button class="todo-bilan" onclick="go(\'report\')">'
           + '<span><b>' + txt + '</b>'
-          + '<small>C\'est lui qui construit ton mois prochain. Compte cinq minutes.</small></span>'
+          + '<small>' + (enRetard ? 'Ton mois prochain s\'ouvre dès qu\'il est reçu. Compte cinq minutes.' : 'C\'est lui qui construit ton mois prochain. Compte cinq minutes.') + '</small></span>'
           + '</button>';
   }
   // le bilan des 3 mois, au même endroit, quand c'est sa période
@@ -5641,9 +5643,13 @@ async function axeChargerEtatNoteMentale(){
 }
 
 async function axeEnregistrerRapport(){
-  if(!axeCode) return; // mode démo
+  if(!axeCode) return true; // mode démo
   const bloc = state.report.bloc || '';
-  const texte = state.report.text || '';
+  /* Les deux réponses qui n'avaient pas de colonne à elles (« le travail t'a aidé ? » et
+     l'objectif du mois prochain) partent avec le texte, pour que le coach les lise aussi. */
+  let texte = state.report.text || '';
+  if(state.report.aide) texte += (texte ? '\n\n' : '') + '— Le travail du mois m’a aidé : ' + state.report.aide;
+  if((state.report.goal || '').trim()) texte += (texte ? '\n' : '') + '— Ce que j’aimerais réussir le mois prochain : ' + state.report.goal.trim();
   // On envoie le nombre de jours (jours_r, entier historique) ET les jours eux-mêmes
   // (lundi, jeudi...) : c'est sur ces jours-là que le mois suivant sera monté.
   const listeJours = (state.report.trainingDays && state.report.trainingDays.length)
@@ -5656,13 +5662,17 @@ async function axeEnregistrerRapport(){
   const ageDecl = Number(state.report.age) || null;
   const nivDecl = state.report.niveau || null;
   try{
-    const { error } = await axeDB.rpc('enregistrer_rapport', {
+    /* 20 secondes au plus : sur un réseau qui ne répond pas, mieux vaut lui dire de réessayer
+       que de le laisser devant un écran qui tourne. */
+    const delai = new Promise(function(_, non){ setTimeout(function(){ non(new Error('délai dépassé')); }, 20000); });
+    const { error } = await Promise.race([axeDB.rpc('enregistrer_rapport', {
       code: axeCode, mois_r: state.month, bloc_r: bloc, texte_r: texte,
       jours_r: jours, jours_noms_r: joursNoms, age_r: ageDecl, niveau_r: nivDecl
-    });
-    if(error){ console.log('[AXE] Erreur rapport :', error.message); }
-    else{ console.log('[AXE] Rapport du mois '+state.month+' enregistré.'); }
-  }catch(e){ console.log('[AXE] Souci rapport :', e.message); }
+    }), delai]);
+    if(error){ console.log('[AXE] Erreur rapport :', error.message); return false; }
+    console.log('[AXE] Rapport du mois '+state.month+' enregistré.');
+    return true;
+  }catch(e){ console.log('[AXE] Souci rapport :', e.message); return false; }
 }
 function rScale(btn,q,val){
   btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
@@ -5710,11 +5720,31 @@ async function submitDebrief(){
   btn.textContent='Envoyé, merci !';
   setTimeout(()=>{ btn.textContent=original; btn.disabled=false; go('dash'); },1300);
 }
-function submitReport(){
+async function submitReport(){
   state.report.text=document.getElementById('reportText').value;
   state.report.goal=document.getElementById('reportGoal').value;
+  /* Le message « Rapport enregistré » ne s'affiche QUE si le serveur a bien reçu le bilan.
+     Avant, il s'affichait quoi qu'il arrive : un bilan envoyé sans réseau disparaissait, le
+     sportif était persuadé de l'avoir fait, et son mois suivant ne s'ouvrait jamais. */
+  const btn = document.querySelector('#report .btn.gold');
+  let err = document.getElementById('reportErr');
+  if(!err && btn){
+    err = document.createElement('p');
+    err.id = 'reportErr';
+    err.setAttribute('style','margin-top:14px;font-size:14px;line-height:1.5;color:#7A3B2E;font-weight:600');
+    btn.insertAdjacentElement('afterend', err);
+  }
+  if(err) err.textContent = '';
+  if(btn){ if(btn.disabled) return false; btn.disabled = true; btn.dataset.txt = btn.dataset.txt || btn.textContent; btn.textContent = 'Envoi en cours…'; }
+  const ok = await axeEnregistrerRapport();
+  if(btn){ btn.disabled = false; btn.textContent = btn.dataset.txt; }
+  if(!ok){
+    if(err) err.textContent = 'Ton bilan n’est pas parti. Vérifie ta connexion (Wi-Fi ou 4G) et touche à nouveau « Envoyer mon rapport ». '
+                            + 'Ce que tu as écrit est gardé.';
+    return false;
+  }
   state.reportDone=true;
-  axeEnregistrerRapport();
+  try{ renderTodo(); }catch(e){}
 
   // regen animation
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -5733,7 +5763,7 @@ function submitReport(){
       r.classList.remove('on');
       buildProgram();
     },2600);
-    return;
+    return true;
   }
 
   // à partir d'ici : démo locale uniquement (prévisualisation de la spirale)

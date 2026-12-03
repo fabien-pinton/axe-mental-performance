@@ -148,7 +148,15 @@
     // le bilan du mois envoyé, les deux étapes sont faites : le bandeau s'en va
     var envoi = window.submitReport;
     if(typeof envoi === 'function' && !envoi.__axeBilan){
-      var fin = function(){ var b = document.getElementById('axeBilanBandeau'); if(b) b.remove(); return envoi.apply(this, arguments); };
+      var fin = function(){
+        // le bandeau ne s'en va que si le bilan est vraiment parti
+        var res = envoi.apply(this, arguments);
+        Promise.resolve(res).then(function(ok){
+          if(ok === false) return;
+          var b = document.getElementById('axeBilanBandeau'); if(b) b.remove();
+        });
+        return res;
+      };
       fin.__axeBilan = true;
       window.submitReport = fin;
     }
