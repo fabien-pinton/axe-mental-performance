@@ -123,6 +123,7 @@
   var EQUIV = {
     football: { un: 'début d\'exercice', des: 'débuts d\'exercice', verbe: 'commencer' },
     tennis: { un: 'service', des: 'services', verbe: 'servir' },
+    tennistable: { un: 'service', des: 'services', verbe: 'servir' },
     basket: { un: 'lancer franc', des: 'lancers francs', verbe: 'tirer' },
     judo: { un: 'début de combat', des: 'débuts de combat', verbe: 'commencer' },
     generique: { un: 'début d\'exercice', des: 'débuts d\'exercice', verbe: 'commencer' }

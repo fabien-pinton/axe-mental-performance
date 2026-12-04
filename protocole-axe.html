@@ -1962,6 +1962,55 @@ const SPORT_LEXICON = {
     tourMot:"un match complet", jarreteMot:"j'arrête le tennis",
     debriefStepTag:"JUSTE APRÈS LE MATCH",
   },
+  /* Tennis de table : plusieurs matchs dans la même journée, un service à chaque échange,
+     des déplacements de deux mètres et des réactions au dixième de seconde. Le « départ »
+     d'un pongiste, c'est son premier pas vers la balle, pas un sprint. */
+  tennistable:{
+    nom:"Tennis de table", verbeHero:"JOUE AVEC",
+    lieu:"la table", unite:"match", uniteArt:"le match", uniteIndef:"un match",
+    uniteSuivante:"le match suivant", uniteDecisive:"un match décisif", uniteMauvaise:"un mauvais match",
+    uniteApresUnite:"match après match", jourApresJour:"match après match",
+    jourMot:"match", jourMotPluriel:"matchs", uniteJournal:"Match",
+    auDepart:"à la table, juste avant de servir", auDepartCap:"À la table, juste avant de servir",
+    justeAvantDepart:"Juste avant de servir ta première balle",
+    lieuInconnu:"En arrivant dans une salle que tu ne connais pas",
+    pairs:"les autres joueurs", pairsQuiConnaissent:"les joueurs qui la connaissent",
+    revers:"Après une erreur à l'entraînement",
+    gesteRisque:"J'appréhende de retenter le même coup, un service ou une attaque que j'ai ratés",
+    plateauDepart:"Quand tu regardes le tableau d'un tournoi important",
+    pretVerbe:"prêt à jouer", grosseCompet:"un gros match", delaCompet:"du match",
+    erreursPrecedentes:"mes erreurs des matchs précédents", avantCompet:"avant le match",
+    verbePratique:"jouer",
+    ambianceSonore:"Les sons : la balle sur la table, l'arbitre, les tables voisines",
+    gateNom:"le service", jusquauDepart:"jusqu'au premier service", portiqueEtPairs:"le bruit des tables voisines et ton adversaire en face de toi",
+    pousseeMot:"le service",
+    signalSonore:"le bruit de la balle sur la raquette de ton adversaire", signalVisuel:"la raquette de ton adversaire au moment de la frappe",
+    lieuDepartCourt:"la table",
+    bossTitre:"BOSS DU SERVICE", roleMot:"joueur",
+    clacSon:"le bruit de la balle sur la table, ou un mot claqué", imageVisu:"la balle qui quitte ta main, ton premier geste",
+    imgStep1:"Tu es à la table, calme, la balle posée dans ta main, prêt à servir.",
+    imgStep2:"Tu lances la balle. Ton service part court, précis, exactement là où tu l'as décidé.",
+    imgStep3:"Tu prends le premier point. Tes jambes sont basses, ton bras est libre.",
+    gesteEx:"essuyer ta main sur la table, souffler fort...",
+    jourAvantDepart:"Le jour de match, dans les 20 secondes avant de servir :",
+    surLieu:"à la table",
+    aprèsCompet:"Après un match", joursDeCompet:"les jours de compétition",
+    blocOptions:["Au service","À la remise","Après une faute","Les fins de set serrées"],
+    // à quel blocage mental chaque moment renvoie (même ordre que blocOptions) :
+    // service → portillon · remise (subir le service adverse) → confiance · faute → rumination
+    // · fin de set serrée → avantage (tenir et finir)
+    blocCles:["portillon","confiance","rumination","avantage"],
+    auDepartCourt:"sur le premier pas", auDemarrageCourt:"sur le premier pas",
+    stabiliteContexte:"sur les échanges rapides",
+    phasesIntenses:"les échanges rapides",
+    sortieAction:"après une attaque", virageMot:"les changements de côté",
+    hautCorpsPhrase:"la raquette sur les longs échanges",
+    tourMot:"un match complet", jarreteMot:"j'arrête le tennis de table",
+    debriefStepTag:"JUSTE APRÈS LE MATCH",
+    // le diagnostic physique parlait de « sprint de départ » à tout le monde
+    diagSprint:"Le premier pas vers la balle", diagSprintKid:"Au premier pas vers la balle",
+    diagPeps:"sur les premiers pas", diagPepsKid:"sur les premiers pas", diagDeparts:"Mes déplacements",
+  },
   basket:{
     nom:"Basketball", verbeHero:"JOUE AVEC",
     lieu:"le terrain", unite:"match", uniteArt:"le match", uniteIndef:"un match",
@@ -2188,6 +2237,7 @@ function sportKey(raw){
   if(/bmx/.test(t)) return 'bmx';
   if(/moto.?cross|\bmx\b/.test(t)) return 'motocross';
   if(/foot(ball)?\b|futsal/.test(t)) return 'football';
+  if(/tennis de table|ping.?pong|pongiste|\btt\b/.test(t)) return 'tennistable';
   if(/tennis(?! de table)/.test(t)) return 'tennis';
   if(/basket/.test(t)) return 'basket';
   if(/natation|nage|swim/.test(t)) return 'natation';
@@ -2291,8 +2341,8 @@ function buildDiagQuestions(l, tier){
     tags:['avantage','rumination','confiance','neutre']},
   // ---- PHYSIQUE (9 questions, 4 catégories : explosivité / force / stabilité / vitesse) ----
   {id:'physique_1',axis:'physique',q:"Sur "+l.tourMot+", où tu perds le plus d'énergie ?",
-    opts: kid ? ["Au départ, dès le sprint",Cap(l.phasesIntenses),"Quand je dois relancer "+l.sortieAction,"À la fin, je fatigue"]
-              : ["Le sprint de départ",Cap(l.phasesIntenses),"La relance "+l.sortieAction,"La fin de "+l.jourMot+", je coince"],
+    opts: kid ? [(l.diagSprintKid||"Au départ, dès le sprint"),Cap(l.phasesIntenses),"Quand je dois relancer "+l.sortieAction,"À la fin, je fatigue"]
+              : [(l.diagSprint||"Le sprint de départ"),Cap(l.phasesIntenses),"La relance "+l.sortieAction,"La fin de "+l.jourMot+", je coince"],
     tags:['explosivite','stabilite','force','vitesse']},
   {id:'physique_2',axis:'physique',
     q: kid ? "Dans ton corps, qu'est-ce qui est le moins fort ?" : "Ton point faible physique ressenti :",
@@ -2301,8 +2351,8 @@ function buildDiagQuestions(l, tier){
     tags:['explosivite','force','stabilite','vitesse']},
   {id:'physique_3',axis:'physique',
     q: kid ? "Après un entraînement fatigant, ton corps :" : "Après un entraînement intense, ton corps :",
-    opts: kid ? ["N'a plus de peps au départ suivant","N'a plus de force le lendemain","Est moins stable","Récupère lentement"]
-              : ["Manque de peps au prochain départ","Manque de force le lendemain","Est moins stable, moins gainé","Récupère lentement en endurance"],
+    opts: kid ? ["N'a plus de peps "+(l.diagPepsKid||"au départ suivant"),"N'a plus de force le lendemain","Est moins stable","Récupère lentement"]
+              : ["Manque de peps "+(l.diagPeps||"au prochain départ"),"Manque de force le lendemain","Est moins stable, moins gainé","Récupère lentement en endurance"],
     tags:['explosivite','force','stabilite','vitesse']},
   {id:'physique_4',axis:'physique',q:Cap(l.auDepart)+", au moment décisif :",
     opts: kid ? ["Je démarre doucement, je manque de peps","Je n'ai pas assez de force pour pousser fort","Je perds l'équilibre au début","Je pars bien mais je ralentis après"]
@@ -2322,7 +2372,7 @@ function buildDiagQuestions(l, tier){
     tags:['explosivite','force','stabilite','vitesse']},
   {id:'physique_8',axis:'physique',q:"Après plusieurs "+l.jourMotPluriel+" dans la même journée :",
     opts: kid ? ["Je pars moins vite","Mes jambes n'ont plus de force","Je tiens moins bien, moins stable","Je suis plus lent(e) au fil de la journée"]
-              : ["Mes départs deviennent moins explosifs","Mes jambes n'ont plus de force","Mon gainage lâche, je suis moins stable","Je perds en vitesse au fil de la journée"],
+              : [(l.diagDeparts||"Mes départs")+" deviennent moins explosifs","Mes jambes n'ont plus de force","Mon gainage lâche, je suis moins stable","Je perds en vitesse au fil de la journée"],
     tags:['explosivite','force','stabilite','vitesse']},
   {id:'physique_9',axis:'physique',
     q: kid ? "S'il fallait travailler une seule chose en priorité :" : "S'il fallait choisir une seule chose à muscler en priorité :",
@@ -2917,7 +2967,7 @@ function applySportBranding(){
     heroTitleEl.innerHTML = '<div>'+l.verbeHero+'</div><div class="line2">UNE LONGUEUR</div><div>D\'AVANCE</div>';
   }
   set('heroLead', 'Un programme qui apprend de toi, '+l.uniteApresUnite+'.');
-  const heroLieuPhrase = (state.sport==='natation') ? 'dans l\'eau' : ('sur '+l.lieu);
+  const heroLieuPhrase = (state.sport==='natation') ? 'dans l\'eau' : (state.sport==='tennistable') ? 'à la table' : ('sur '+l.lieu);
   set('heroSub', 'Chaque mois, ton coach lit ton ressenti et réadapte '+pratique+' mental et ta prépa physique. Rien n\'est figé. Tout avance en spirale, comme toi '+heroLieuPhrase+'.');
   set('ficheStepTag', 'ÉTAPE 1 · TA FICHE '+l.roleMot.toUpperCase());
   set('startStepTag', 'MON LABO DU '+l.bossTitre.split(' ').pop());
@@ -3709,6 +3759,7 @@ function doseStart(bande, relache, allege){
 
 /* --- premier mouvement : les jambes, toujours depuis l'arrêt --- */
 function mouvementsJambes(l, bande, gym, allege){
+  if(state.sport === 'tennistable') return jambesPongiste(bande, gym, allege);
   const dep = l.auDepartCourt || 'au départ';
   const liste = [
     {n:"Saut vertical départ arrêté",
@@ -3734,20 +3785,25 @@ function mouvementsJambes(l, bande, gym, allege){
 
 /* --- second mouvement : le tirage et le gainage, ce qui transmet la poussée au vélo --- */
 function mouvementsTirage(l, bande, gym, allege, barre){
-  const guidon = l.pousseeMot ? "ta poussée" : "ta poussée";
+  if(state.sport === 'tennistable') return rotationPongiste(bande, gym, allege, barre);
+  /* Le guidon n'existe qu'en BMX et en motocross. Pour les autres sports, la même phrase
+     parle du haut du corps qui transmet la poussée, sans objet qui n'est pas le leur. */
+  const aGuidon = state.sport === 'bmx' || state.sport === 'motocross';
+  const gesteHaut = aGuidon ? "C'est le geste du guidon "+(l.auDepartCourt||'au départ')+", en plus lent."
+                            : "C'est le haut du corps qui accompagne la poussée des jambes "+(l.auDepartCourt||'au départ')+".";
   const liste = [];
   if(barre){
     liste.push({n:"Traction explosive",
-      c:"Suspendu(e) bras tendus, tu tires le plus vite possible pour amener la poitrine vers la barre. C'est le geste du guidon "+(l.auDepartCourt||'au départ')+", en plus lent. Dès qu'une répétition ralentit, la série s'arrête.", poids:"barre de traction"});
+      c:"Suspendu(e) bras tendus, tu tires le plus vite possible pour amener la poitrine vers la barre. "+gesteHaut+" Dès qu'une répétition ralentit, la série s'arrête.", poids:"barre de traction"});
   }
   if(gym){
     liste.push({n:"Rowing explosif",
-      c:"Buste penché, dos plat, tu tires la barre vers le nombril le plus vite possible, puis tu redescends lentement. C'est la traction sur le guidon qui ajoute à "+guidon+".", poids:"20 kg"});
+      c:"Buste penché, dos plat, tu tires la barre vers le nombril le plus vite possible, puis tu redescends lentement. "+(aGuidon ? "C'est la traction sur le guidon qui ajoute à ta poussée." : "C'est le dos qui gaine le haut du corps pendant que les jambes poussent."), poids:"20 kg"});
     liste.push({n:"Tirage poulie explosif",
       c:"Assis(e) face à la machine, tu tires la barre vers la poitrine d'un coup sec, puis tu laisses remonter lentement en contrôlant.", poids:"20 kg"});
   } else {
     liste.push({n:"Tirage sous une table",
-      c:"Allongé(e) sous une table solide, tu attrapes le bord à deux mains, corps gainé en planche, et tu tires la poitrine vers la table le plus vite possible. C'est le geste du guidon "+(l.auDepartCourt||'au départ')+"."});
+      c:"Allongé(e) sous une table solide, tu attrapes le bord à deux mains, corps gainé en planche, et tu tires la poitrine vers la table le plus vite possible. "+gesteHaut});
     liste.push({n:"Pompes explosives",
       c:"Tu descends en pompe normalement, puis tu repousses assez fort pour décoller les mains du sol. Si les mains ne décollent pas, monte les mains sur une marche pour faciliter."});
   }
@@ -3755,6 +3811,57 @@ function mouvementsTirage(l, bande, gym, allege, barre){
     c:"En planche sur les avant-bras, tu serres TOUT en même temps — ventre, fessiers, poings — comme si quelqu'un allait te pousser. Ce n'est pas une position tenue longtemps, c'est une contraction très forte et courte. C'est ce gainage qui empêche la poussée de se perdre dans le dos."});
   liste.push({n:"Hollow hold",
     c:"Allongé(e) sur le dos, bas du dos collé au sol, tu décolles les épaules et les jambes tendues de quelques centimètres et tu tiens, sans jamais laisser le bas du dos se décoller."});
+  return liste;
+}
+
+/* --- Tennis de table : le « start » d'un pongiste, c'est son premier pas ---
+   Un point dure trois à quatre secondes. Ce qui le gagne, c'est la vitesse à quitter la
+   position d'attente vers la balle, sur un ou deux mètres, à gauche comme à droite, puis
+   à se replacer. Le premier mouvement travaille donc la poussée LATÉRALE depuis l'arrêt,
+   jambes fléchies, et le second la rotation du buste qui fait partir la frappe, avec le
+   gainage qui la tient. Même règle que pour tous : peu de répétitions, chacune à fond. */
+function jambesPongiste(bande, gym, allege){
+  const liste = [
+    {n:"Premier pas latéral",
+     c:"En position d'attente devant une table ou une ligne : pieds un peu plus larges que les épaules, genoux fléchis, buste penché. Tu t'immobilises 2 secondes, puis tu pousses fort sur le pied extérieur et tu fais deux pas chassés le plus vite possible, et tu reviens. Une fois côté coup droit, une fois côté revers : ça compte pour une répétition. Ce sont les deux premiers appuis qui gagnent le point, pas la fin du déplacement."},
+    {n:"Saut latéral départ arrêté", parCote:true,
+     c:"Debout sur une jambe, genou fléchi, immobile 2 secondes. Tu sautes le plus loin possible sur le côté et tu te reçois sur l'autre jambe, sans poser le deuxième pied, puis tu tiens la réception 2 secondes. C'est exactement l'appui qui te sort vers une balle écartée."},
+    {n:"Saut vertical départ arrêté",
+     c:"Tu descends en squat, tu t'immobilises complètement 2 secondes tout en bas, puis tu sautes le plus haut possible. La pause supprime l'élan : c'est la jambe seule qui produit la force, comme quand tu dois partir d'une position basse sans pouvoir prendre d'élan."},
+    {n:"Pas chassés réactifs",
+     c:"En position d'attente, quelqu'un pointe à gauche ou à droite sans prévenir, ou tu lances une balle contre un mur et tu pars du côté où elle revient. Deux pas chassés vers le côté indiqué, retour au centre. Tu réagis au signal, tu ne devines pas : si tu pars avant, la répétition ne compte pas."},
+  ];
+  if(gym){
+    liste.push({n:"Fente latérale sautée, haltères",
+      c:"Un haltère léger dans chaque main, en fente latérale, immobile 2 secondes, puis tu pousses pour sauter de l'autre côté et retomber en fente latérale. Réception souple, genou au-dessus du pied.", poids:"2 × 4 kg"});
+  }
+  if(bande === 'fort' && !allege){
+    liste.push({n:"Saut en contrebas latéral",
+      c:"Depuis une marche d'environ 30 cm, tu te laisses tomber au sol et tu repars immédiatement en saut sur le côté. Le sol doit te brûler les pieds : si tu restes posé(e), tu descends la hauteur."});
+  }
+  return liste;
+}
+function rotationPongiste(bande, gym, allege, barre){
+  const liste = [];
+  if(gym){
+    liste.push({n:"Lancer rotatif au médecine-ball", parCote:true,
+      c:"De profil face à un mur, à un mètre, ballon tenu à deux mains côté hanche arrière. Tu tournes les hanches puis les épaules, et tu lances le ballon contre le mur le plus fort possible, comme un coup droit. Tu rattrapes, tu repars. Autant de répétitions de chaque côté : le revers aussi part du buste.", poids:"2 kg"});
+    liste.push({n:"Rotation explosive à la poulie", parCote:true,
+      c:"De profil à la machine, bras presque tendus, tu tournes le buste d'un coup sec en partant des hanches, puis tu reviens lentement. Le geste part des jambes, pas des bras.", poids:"6 kg"});
+  } else {
+    liste.push({n:"Rotation explosive du buste", parCote:true,
+      c:"En position d'attente, une bouteille d'eau pleine tenue à deux mains devant toi. Tu tournes les hanches puis les épaules d'un coup sec vers la droite, comme un coup droit, tu freines, et tu reviens lentement. Puis de l'autre côté. Le geste part des jambes, les bras suivent."});
+    liste.push({n:"Pompes explosives",
+      c:"Tu descends en pompe normalement, puis tu repousses assez fort pour décoller les mains du sol. Si les mains ne décollent pas, monte les mains sur une marche pour faciliter."});
+  }
+  if(barre){
+    liste.push({n:"Traction explosive",
+      c:"Suspendu(e) bras tendus, tu tires le plus vite possible pour amener la poitrine vers la barre. Ce n'est pas un geste de pongiste, c'est le dos qui protège tes épaules sur des centaines de frappes. Dès qu'une répétition ralentit, la série s'arrête.", poids:"barre de traction"});
+  }
+  liste.push({n:"Gainage sous tension maximale",
+    c:"En planche sur les avant-bras, tu serres TOUT en même temps — ventre, fessiers, poings — comme si quelqu'un allait te pousser. Contraction très forte et courte. C'est ce gainage qui transmet la rotation des hanches jusqu'à la raquette."});
+  liste.push({n:"Gainage latéral avec rotation", parCote:true, rythme:"rotation contrôlée, bassin immobile",
+    c:"En gainage sur le côté, appui sur l'avant-bras, bras du dessus tendu vers le plafond. Tu passes le bras sous ton buste en tournant les épaules, puis tu reviens. Le bassin ne bouge pas : c'est le buste qui tourne, comme sur une frappe."});
   return liste;
 }
 
@@ -3783,16 +3890,17 @@ function blocStart(indexSeance, relache){
 
   const out = [];
   const estSprint = /Démarrage 10/.test(mj.n);
-  out.push({n:"Start · " + mj.n,
-    d: d.sJ + " × " + (estSprint ? "1 départ" : d.rJ + (/longueur|contrebas|vertical/.test(mj.n) ? " sauts" : " reps"))
+  const pfx = nomBlocStart().etiquette + " · ";
+  out.push({n:pfx + mj.n,
+    d: d.sJ + " × " + (estSprint ? "1 départ" : d.rJ + (/longueur|contrebas|vertical|Saut latéral/.test(mj.n) ? " sauts" : " reps") + (mj.parCote ? " par côté" : ""))
        + " · intention maximale · repos " + d.repJ,
     c: mj.c + " Peu de répétitions, mais chacune à fond : dès que tu sens que ça ralentit, tu arrêtes la série, même s'il en reste.",
     poids: pastille(mj)});
 
   const tenue = /Gainage sous tension|Hollow/.test(mt.n);
-  out.push({n:"Start · " + mt.n,
-    d: d.sT + " × " + (tenue ? (bande === 'jeune' ? 15 : 20) + " s" : d.rT + " reps")
-       + " · " + (tenue ? "contraction maximale" : "le plus vite possible") + " · repos " + d.repT,
+  out.push({n:pfx + mt.n,
+    d: d.sT + " × " + (tenue ? (bande === 'jeune' ? 15 : 20) + " s" : d.rT + " reps" + (mt.parCote ? " par côté" : ""))
+       + " · " + (tenue ? "contraction maximale" : (mt.rythme || "le plus vite possible")) + " · repos " + d.repT,
     c: mt.c,
     poids: pastille(mt)});
 
@@ -3822,11 +3930,27 @@ function blocStart(indexSeance, relache){
   return out;
 }
 /* La phrase qui explique le bloc, sous la colonne physique. */
+/* Le nom du bloc et ce qu'il décide, dans les mots du sport. Le BMX garde les siens. */
+function nomBlocStart(){
+  if(state.sport === 'tennistable') return {
+    etiquette:'Premier pas', nom:'bloc premier pas',
+    quoi:'un départ latéral des jambes depuis l\'arrêt, un mouvement de rotation du buste ou de gainage',
+    decide:'ta vitesse sur la première balle et ton replacement' };
+  if(state.sport === 'bmx' || state.sport === 'motocross') return {
+    etiquette:'Start', nom:'bloc start',
+    quoi:'un mouvement de jambes depuis l\'arrêt, un mouvement de tirage ou de gainage',
+    decide:'ta première ligne' };
+  return {
+    etiquette:'Start', nom:'bloc start',
+    quoi:'un mouvement de jambes depuis l\'arrêt, un mouvement de tirage ou de gainage',
+    decide:'ta mise en action' };
+}
 function motStart(){
   const bande = bandeStart();
-  const base = 'Depuis le 1<sup>er</sup> novembre, chaque séance s\'ouvre par ton <b>bloc start</b> : '
-    + 'un mouvement de jambes depuis l\'arrêt, un mouvement de tirage ou de gainage. '
-    + 'C\'est le travail qui décide de ta première ligne, et il passe en premier, quand tu es frais.';
+  const nb = nomBlocStart();
+  const base = 'Chaque séance s\'ouvre par ton <b>' + nb.nom + '</b> : '
+    + nb.quoi + '. '
+    + 'C\'est le travail qui décide de ' + nb.decide + ', et il passe en premier, quand tu es frais.';
   const fin = bande === 'jeune'
     ? ' À ton âge on ne cherche pas la charge : on cherche que chaque répétition soit vraiment à fond, '
       + 'avec le temps de récupérer entre chaque. Deux sauts parfaits valent mieux que dix sauts fatigués.'
@@ -5296,7 +5420,7 @@ function renderWeek(started){
        retrouverait avec dix sauts en contrebas enchaînés. */
     if(cranActif() && p.moves){
       p.moves = blocStart(i, isRelache).concat(p.moves);
-      p.desc = 'Ton bloc start, puis ' + lowerFirst(p.desc);
+      p.desc = 'Ton ' + nomBlocStart().nom + ', puis ' + lowerFirst(p.desc);
       if(p.dur) p.dur = p.dur.replace(/(\d+)\s*min/, (m, n) => (+n + (isRelache ? 8 : 12) + (hiverActif() ? 15 : 0)) + ' min');
     }
     // profil spécifique : bloc barre de traction ajouté à la séance (volume déjà calibré,
