@@ -2010,6 +2010,12 @@ const SPORT_LEXICON = {
     // le diagnostic physique parlait de « sprint de départ » à tout le monde
     diagSprint:"Le premier pas vers la balle", diagSprintKid:"Au premier pas vers la balle",
     diagPeps:"sur les premiers pas", diagPepsKid:"sur les premiers pas", diagDeparts:"Mes déplacements",
+    // le profil sensoriel ne parle pas de « départ » au pongiste : il parle de lire la balle
+    momentSignal:"Pendant l'échange",
+    ecoute:{t:"Écoute le contact.", d:"À l'échauffement, sur quelques échanges, concentre-toi sur le bruit de la balle sur la raquette de ton adversaire. Un son sec ou un son étouffé te renseigne sur l'effet avant même que tu le voies. C'est ton canal fort, sers-t'en."},
+    regard:{t:"Regarde la raquette, pas seulement la balle.", d:"À l'échauffement, fixe la raquette de ton adversaire au moment où il frappe. L'angle de la raquette et la vitesse du bras te disent où part la balle, et avec quel effet."},
+    conseilSon:"de t'appuyer sur ton oreille pour lire la balle : le bruit du contact sur la raquette de ton adversaire",
+    conseilVue:"de t'appuyer sur tes yeux pour lire la balle : la raquette de ton adversaire au moment de la frappe",
   },
   basket:{
     nom:"Basketball", verbeHero:"JOUE AVEC",
@@ -4617,6 +4623,22 @@ function texteFaiblessePhysiqueSemaine(){
 // utilisée à la fois par "Ma semaine de compétition" et par le mode simplifié "Jour de course"
 function astuceSensorielleDuJour(s){
   const l = L();
+  /* Le « départ au son ou aux feux » est une affaire de grille de départ. Les sports qui
+     n'en ont pas gardent le même profil sensoriel, dit dans leurs mots à eux. */
+  if(!(state.sport==='bmx' || state.sport==='motocross') && (s.depart==='son' || s.depart==='lumière')){
+    const son = s.depart==='son';
+    const fort = son
+      ? (l.ecoute || {t:"Cale-toi sur le son.", d:Cap(l.surLieu)+", concentre-toi un instant uniquement sur "+l.signalSonore+". C'est lui ton déclencheur."})
+      : (l.regard || {t:"Cale-toi sur ce que tu vois.", d:Cap(l.surLieu)+", garde "+l.signalVisuel+" dans ton champ de vision. C'est lui qui te déclenche."});
+    return son ? `
+      <div class="comp-tip"><span class="ct-num">1</span><div><b>Réveille tes oreilles.</b> Frotte doucement le pavillon de tes deux oreilles entre le pouce et l'index, de haut en bas, une dizaine de fois. Tu les rends plus vives.</div></div>
+      <div class="comp-tip"><span class="ct-num">2</span><div><b>${fort.t}</b> ${fort.d}</div></div>
+      <div class="comp-tip"><span class="ct-num">3</span><div><b>Respiration d'ancrage.</b> Trois respirations lentes, en écoutant les sons autour de toi. Tu ancres ton attention sur ton canal fort, l'ouïe.</div></div>`
+    : `
+      <div class="comp-tip"><span class="ct-num">1</span><div><b>Réveille tes yeux.</b> Sans bouger la tête, balaie du regard de gauche à droite puis de haut en bas, une dizaine d'allers-retours. Tu actives ta vision périphérique.</div></div>
+      <div class="comp-tip"><span class="ct-num">2</span><div><b>${fort.t}</b> ${fort.d}</div></div>
+      <div class="comp-tip"><span class="ct-num">3</span><div><b>Clignements nets.</b> Quelques clignements francs juste avant de commencer, pour une vision claire et réactive.</div></div>`;
+  }
   if(s.depart==='son'){
     return `
       <div class="comp-tip"><span class="ct-num">1</span><div><b>Réveille tes oreilles.</b> Frotte doucement le pavillon de tes deux oreilles entre le pouce et l'index, de haut en bas, une dizaine de fois. Tu les rends plus vives au signal.</div></div>
@@ -4673,8 +4695,13 @@ function renderCompetition(){
   const l=L();
   const s=analyseSensoriel();
   // bandeau profil sensoriel
-  const departTxt = s.depart==='son'?'un départ au SON du signal':s.depart==='lumière'?'un départ à la VUE, sur les feux':'à déterminer avec ton diagnostic';
-  let banner=`<div class="comp-sens-banner">D'après ton diagnostic, ton œil directeur est le <b>${s.oeil}</b> et ton canal dominant est <b>${s.canal}</b>. On te conseille de tester <b>${departTxt}</b>. Ce n'est pas une règle absolue : essaie à l'entraînement et garde ce qui te rend le plus vif. Les astuces ci-dessous t'aident à activer ce canal le jour J.</div>`;
+  const aGrille = state.sport==='bmx' || state.sport==='motocross';
+  const departTxt = aGrille
+    ? (s.depart==='son'?'de tester un départ au SON du signal':s.depart==='lumière'?'de tester un départ à la VUE, sur les feux':'de compléter ton diagnostic')
+    : (s.depart==='son' ? (l.conseilSon || ('de te caler sur ce que tu entends : '+l.signalSonore))
+      : s.depart==='lumière' ? (l.conseilVue || ('de te caler sur ce que tu vois : '+l.signalVisuel))
+      : 'de compléter ton diagnostic');
+  let banner=`<div class="comp-sens-banner">D'après ton diagnostic, ton œil directeur est le <b>${s.oeil}</b> et ton canal dominant est <b>${s.canal}</b>. On te conseille <b>${departTxt}</b>. Ce n'est pas une règle absolue : essaie à l'entraînement et garde ce qui te rend le plus vif. Les astuces ci-dessous t'aident à activer ce canal le jour J.</div>`;
   // sur mesure : le blocage mental et le point faible physique du diagnostic, appliqués à la semaine de course
   let perso=`<div class="comp-jour-j" style="margin-bottom:20px">
     <h3>Ta préparation, sur mesure</h3>

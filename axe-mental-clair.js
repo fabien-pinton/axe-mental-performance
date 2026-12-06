@@ -189,7 +189,7 @@
       var signal = vue ? l.signalVisuel : l.signalSonore;
       var conseil;
       if (s.confiance === 'marquée') {
-        conseil = 'Juste avant ' + (l.gateNom || 'le départ') + ', cale-toi sur ' + (signal || (vue ? 'ce que tu vois' : 'ce que tu entends')) + ' : c\'est là que tu réagiras le plus vite. Vérifie-le à l\'entraînement.';
+        conseil = (l.momentSignal || ('Juste avant ' + (l.gateNom || 'le départ'))) + ', cale-toi sur ' + (signal || (vue ? 'ce que tu vois' : 'ce que tu entends')) + ' : c\'est là que tu réagiras le plus vite. Vérifie-le à l\'entraînement.';
       } else if (s.confiance === 'légère') {
         conseil = 'Ça penche ' + (vue ? 'vers les yeux' : 'vers les oreilles') + ', mais de peu. À l\'entraînement, essaie de réagir ' + aArt(l.signalSonore || 'ce que tu entends') + ', puis ' + aArt(l.signalVisuel || 'ce que tu vois') + ', et garde ce qui te rend le plus vif.';
       }

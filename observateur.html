@@ -1501,6 +1501,15 @@ function badgeAcces(r){
                      : '<span class="badge alert">Expiré</span>';
 }
 function departLabel(d){return d==='son'?'au son':d==='lumière'?'à la vue':'à déterminer';}
+/* Le « départ conseillé » n'a de sens qu'avec une grille ou un starter. Pour les autres
+   sports, la même ligne dit sur quoi le sportif doit se caler, dans ses mots. */
+function ligneSignal(d, sport){
+  const t = String(sport||'').toLowerCase();
+  if(/tennis de table|ping|pong/.test(t))
+    return ['Lecture de la balle', d==='son'?'à l\'oreille (le contact sur la raquette adverse)':d==='lumière'?'aux yeux (la raquette adverse à la frappe)':'à déterminer'];
+  if(!t || /bmx|moto|natation|nage|athl|sprint/.test(t)) return ['Départ conseillé', departLabel(d)];
+  return ['Signal à privilégier', d==='son'?'ce qu\'il entend':d==='lumière'?'ce qu\'il voit':'à déterminer'];
+}
 
 /* =====================================================================================
    LES RETOURNEMENTS, VUS DU CÔTÉ COACH
@@ -1657,7 +1666,7 @@ function afficherRiders(riders){
     }
     if(p.canal){
       profilBlock += `<div class="rc-line"><span>Œil · canal</span><span>${p.oeil||'?'} · ${p.canal}</span></div>`;
-      profilBlock += `<div class="rc-line"><span>Départ conseillé</span><span>${departLabel(p.depart)}</span></div>`;
+      { const ls = ligneSignal(p.depart, r.sport); profilBlock += `<div class="rc-line"><span>${ls[0]}</span><span>${ls[1]}</span></div>`; }
     }
     // jours de disponibilité pour les exercices physiques, choisis par le rider au diagnostic
     if(Array.isArray(p.jours) && p.jours.length){
