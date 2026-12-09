@@ -200,7 +200,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:30px 16px 40px}
     <details><summary>Le jour J</summary><ul><li>Petit-déjeuner 3 h avant, déjà testé à l'entraînement.</li><li>Les 2 premiers km un peu plus lentement que l'allure visée : l'excitation trompe.</li><li>Bois un peu à chaque ravitaillement.</li><li>Tenue et chaussures déjà portées en sortie longue.</li></ul></details>
   </div>
 </section>
-<footer><a class="logo" href="https://fabien-pinton.fr"><img src="logo-axe.jpg" alt="AXE Mental Performance"></a><div>Préparé pour Flavie par Fabien Pinton · AXE Mental Performance</div><div>Tes données restent sur ton téléphone.</div></footer>
+<footer><a class="logo" href="https://fabien-pinton.fr"><img src="logo-axe.jpg" alt="AXE Mental Performance"></a><div>Préparé pour Flavie par Fabien Pinton · AXE Mental Performance</div><div>Tes séances, ressentis et temps de test sont partagés avec Fabien pour qu'il suive ta progression.</div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -209,7 +209,12 @@ const START=new Date(2026,11,14),RACE=new Date(2027,4,9),GOAL=7200,HM=21.0975;
 const KEY='flavie-semi-v2';
 let st={mid:1,zone:'A',hab:'6:00',log:{},cx:{},tests:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s);if(!st.tests)st.tests={}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};push()};
+/* Envoi du suivi vers l'espace coach de Fabien */
+const SB='https://ilsxrdvxvnvlznjuevba.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc3hyZHZ4dm52bHpuanVldmJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3NjI3MDMsImV4cCI6MjEwMjMzODcwM30.stJYjKv0bp2qwYk2iW2WxFjP3m8KXNbtZZc49zeuTDk',SBC='1Nb8xDfVqBqFmLWvlvQ_ZCE9q-yVvqUT';
+let pushT=null;let DEV='principal';try{DEV=localStorage.getItem('flavie-semi-dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,12);localStorage.setItem('flavie-semi-dev',DEV)}}catch(e){DEV='principal'}
+function push(now){clearTimeout(pushT);pushT=setTimeout(async()=>{try{const r=await fetch(SB+'/rest/v1/rpc/semi_envoyer',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify({code:SBC,appareil:DEV,donnees:{etat:st,resume:resume()}})});if(!r.ok)throw 0}catch(e){}},now?50:1500)}
+addEventListener('online',()=>push(1));
 const PH={F:'Fondation',D:'Développement',S:'Spécifique',A:'Affûtage'};
 const WU='Échauffement : 15 min de footing facile à {facile}';
 const CD=m=>`Retour au calme : ${m} min de trot à {trot}, puis 5 min de marche`;
@@ -316,6 +321,15 @@ function alertMsg(){const runs=[];for(let i=0;i<W.length;i++)for(const k of ['mi
  if(runs.length&&runs[runs.length-1].pain)return "Tu as signalé une douleur à ta dernière sortie. Si elle est toujours là ou qu'elle modifie ta foulée : repos, et avis d'un médecin ou d'un kiné avant de reprendre.";
  const last=runs.slice(-2);if(last.length===2&&last.every(l=>l.r>=4))return "Deux sorties « très dures » d'affilée : cette semaine, saute la sortie bonus, raccourcis la sortie longue de 10 à 15 min et cours-la entièrement en facile.";
  return ''}
+function verdictTxt(i){const p=pred(i);if(!p)return '';const T=TESTS[i];if(T.seuil===null)return 'Point de départ';if(p<=T.seuil)return 'Dans les temps pour moins de 2 h';if(p<=T.seuil+180)return 'Jouable';return 'Objectif réaliste : '+hms(p)}
+function resume(){const M=model();let n=0,b=0,r=0;
+ const sem=W.map((w,i)=>{const mon=addD(START,i*7);return{n:i+1,debut:fd(mon,{day:'numeric',month:'short'}),bloc:PH[w.ph]+(w.rec?' (allégée)':'')+(w.fete?' (fêtes)':''),
+  seances:sess(i).filter(x=>x.k!=='repos').map(x=>{const L=st.log[i+'-'+x.id]||{};if(L.d){if(x.id==='mid'||x.id==='sun')n++;else if(x.id==='bon')b++;else if(x.k==='renfo')r++}
+   return{id:x.id,titre:x.t,jour:x.d?fd(x.d,{weekday:'short',day:'numeric',month:'short'}):'au choix',statut:x.tag||'',fait:!!L.d,ressenti:L.r||0,douleur:!!L.pain}})}});
+ return{maj:new Date().toISOString(),semaine_en_cours:day0()<START?0:curW()+1,plan_fait:n,plan_total:W.length*2,bonus:b,renfo:r,pourquoi:(st.why||'').trim(),alerte:alertMsg(),
+  allures:{facile:rg(M.facile[0],M.facile[1]),semi_actuelle:rg(M.semi[0],M.semi[1]),objectif:rg(335,345),source:M.src>=0?'test S'+(TESTS[M.src].w+1):'allure habituelle '+(st.hab||'6:00')},
+  tests:TESTS.map((T,i)=>{const t=tsec(i);return{nom:T.n,semaine:T.w+1,distance:T.d,temps:t?(T.d===15?hms(t):mmss(t,1)):'',allure:t?mmss(t/T.d,1):'',allure_s:t?Math.round(t/T.d):0,semi_estime:t?hms(pred(i)):'',semi_s:t?Math.round(pred(i)):0,verdict:verdictTxt(i),repere:seuilTxt(T)}}),
+  semaines:sem}}
 function verdict(i){const p=pred(i);if(!p)return '';const T=TESTS[i];
  if(T.seuil===null)return `<span class="note">Point de départ. Temps estimé sur semi aujourd'hui : ${hms(p)}.</span>`;
  if(p<=T.seuil)return `<span class="ok">✓ Dans les temps pour passer sous les 2 h.</span>`;
@@ -398,7 +412,7 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.test!==undefined){st.tests[t.dataset.test]=t.value.trim();save();all()}});
 st.mid=1;st.zone='A';$('hab').value=st.hab;
 $('hab').oninput=e=>{st.hab=e.target.value;save();pacesTable();render()};
-planTable();all();whyShow();
+planTable();all();whyShow();push(1);
 $('why').addEventListener('click',e=>{if(e.target.id==='whyed'){sel=0;render();const t=$('whyin');t.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>t.focus(),400)}});
 $('week').addEventListener('input',e=>{if(e.target.id==='whyin'){st.why=e.target.value;save();whyShow();const o=$('whyok');if(o)o.textContent=st.why.trim()?'✓ Enregistré, il est affiché en haut de ton appli.':''}});
 }
