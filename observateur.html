@@ -352,6 +352,7 @@ table.fl .typ.cli{color:var(--gold)}
       <button type="button" class="hub-p" onclick="ouvrirPanneau('mental')"><span class="hub-n" id="hnMental">·</span><span class="hub-l">Clients<br>protocole mental</span><span class="hub-s">49 € par mois</span><span class="hub-a" id="haMental" hidden></span></button>
       <button type="button" class="hub-p" onclick="ouvrirPanneau('parents')"><span class="hub-n" id="hnParents">·</span><span class="hub-l">Clients<br>protocole parents</span><span class="hub-s">120 €, 4 semaines</span><span class="hub-a" id="haParents" hidden></span></button>
       <button type="button" class="hub-p" onclick="ouvrirPanneau('flash')"><span class="hub-n" id="hnFlash">·</span><span class="hub-l">Clients<br>protocole Flash</span><span class="hub-s">La gourde, 29 €</span></button>
+      <button type="button" class="hub-p" onclick="ouvrirPanneau('semi')"><span class="hub-a" id="haSemi" hidden></span><span class="hub-n" id="hnSemi">·</span><span class="hub-l">Semi<br>de Flavie</span><span class="hub-s" id="hsSemi">Sorties du plan faites</span></button>
       <button type="button" class="hub-p prospects" onclick="ouvrirPanneau('prospects')"><span class="hub-n" id="hnProspects">·</span><span class="hub-l">Prospects</span><span class="hub-s" id="hsProspects">Passés par le lien rejoindre</span><span class="hub-a" id="haProspects" hidden></span></button>
     </div>
   </div>
@@ -437,6 +438,50 @@ table.fl .typ.cli{color:var(--gold)}
     </div>
   </div>
   </div>
+  <!-- Semi de Flavie : suivi en direct de son appli -->
+  <div class="panneau" id="pSemi">
+  <button type="button" class="retour" onclick="ouvrirPanneau('accueil')" style="margin-bottom:18px">‹ Accueil</button>
+  <div class="sec-block">
+    <style>
+    .sm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+    .sm-stats div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+    .sm-stats b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;line-height:.95;color:var(--gold)}
+    .sm-stats span{font-size:12.5px;color:var(--dim)}
+    .sm-alerte{background:#F7E3DC;border-left:4px solid #B5472F;border-radius:6px;padding:12px 14px;margin-bottom:16px;font-size:14.5px}
+    .sm-why{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:0 0 22px}
+    .sm-why small{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--gold);font-weight:600}
+    .sm-why q{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px;quotes:'« ' ' »'}
+    .sm-h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.03em;margin:26px 0 8px}
+    .sm-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-bottom:4px}
+    .sm-leg i{display:inline-block;vertical-align:middle;margin-right:6px}
+    .sm-fig{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+    .sm-fig svg{display:block;width:100%;height:auto}
+    .sm-tbl{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .sm-tbl th{text-align:left;font-size:12px;color:var(--dim);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line)}
+    .sm-tbl td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+    .sm-tbl .r{text-align:right;white-space:nowrap}
+    .sm-ok{color:#2f7d4a;font-weight:600}.sm-mid{color:#9a6c00;font-weight:600}.sm-ko{color:#B5472F;font-weight:600}
+    .sm-wk{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+    .sm-wk summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;list-style:none}
+    .sm-wk summary::-webkit-details-marker{display:none}
+    .sm-wk summary b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:22px}
+    .sm-wk summary span{font-size:13px;color:var(--dim)}
+    .sm-wk summary em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600}
+    .sm-wk.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    .sm-se{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+    .sm-se .st{font-size:11px;color:var(--dim);letter-spacing:.04em}
+    .sm-se .ic{font-weight:700}.sm-se .ic.f{color:#2f7d4a}.sm-se .ic.n{color:rgba(26,22,18,.3)}
+    .sm-se .rs{font-size:12.5px;white-space:nowrap}
+    @media(max-width:560px){.sm-tbl.stk thead{display:none}.sm-tbl.stk tr{display:grid;padding:8px 0;border-top:1px solid var(--line)}.sm-tbl.stk tr:first-child{border-top:0}.sm-tbl.stk td{border:0;padding:2px 10px;text-align:left}.sm-tbl.stk td:empty{display:none}.sm-tbl.stk td::before{content:attr(data-l)' : ';color:var(--dim);font-size:12px}}
+    </style>
+    <div class="sec-head">
+      <h1>SEMI DE FLAVIE</h1>
+      <div class="serif">Le 9 mai 2027, objectif moins de 2 h. En direct de son appli.</div>
+      <div class="count" id="smCount"></div>
+    </div>
+    <div id="smZone"><div class="empty">Chargement…</div></div>
+  </div>
+  </div>
 </div>
 
 <script>
@@ -507,6 +552,7 @@ async function entrer(){
     afficherProspects();
     chargerNotesRapports(cle);
     chargerFlash(cle);
+    chargerSemi(cle);
     const bGo = document.getElementById('flGo');
     if(bGo) bGo.onclick = flCreer;
   }catch(e){ msg.textContent = 'Souci : ' + e.message; }
@@ -2071,9 +2117,99 @@ function protoDe(r){
 let PANNEAU = 'accueil';
 let FILTRE_PROTO = '';
 const TITRE_PROTO = {complet:'PROTOCOLE COMPLET', mental:'PROTOCOLE MENTAL', parents:'PROTOCOLE PARENTS'};
+
+/* ====================== SEMI DE FLAVIE ======================
+   Son appli (fabien-pinton.fr/semi-flavie/) envoie un résumé à chaque séance cochée,
+   ressenti ou temps de test. Lecture seule ici, protégée par la clé coach. */
+let SEMI = null;
+const smEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SM_RES = ['', 'Facile', 'Ok', 'Dur', 'Très dur'];
+async function chargerSemi(cle){
+  try{
+    const r = await db.rpc('semi_lire', { cle: cle });
+    const rows = (!r.error && Array.isArray(r.data)) ? r.data.filter(x => x && x.donnees && x.donnees.resume) : [];
+    /* Un appareil = une ligne. On affiche celui où il s'est passé le plus de choses
+       (le téléphone de Flavie), pas un téléphone qui aurait juste ouvert l'appli pour tester. */
+    const score = x => { const R = x.donnees.resume; return (R.plan_fait||0)*10 + (R.bonus||0) + (R.renfo||0) + (R.tests||[]).filter(t => t.temps).length*5 + (R.pourquoi ? 3 : 0); };
+    rows.sort((a, b) => (score(b) - score(a)) || (new Date(b.maj) - new Date(a.maj)));
+    const row = rows[0] || null;
+    SEMI = row ? { maj: row.maj, res: row.donnees.resume, n: rows.length } : { maj: null, res: null, n: 0 };
+  }catch(e){ SEMI = { maj: null, res: null }; }
+  rendreSemi(); majAccueilSemi();
+}
+function majAccueilSemi(){
+  const n = document.getElementById('hnSemi'), s = document.getElementById('hsSemi'), a = document.getElementById('haSemi');
+  if(!n) return;
+  const R = SEMI && SEMI.res;
+  n.textContent = R ? R.plan_fait : '·';
+  if(s) s.textContent = R ? ('sorties du plan sur ' + R.plan_total) : (SEMI ? 'Pas encore de données' : 'Sorties du plan faites');
+  if(a){ a.hidden = !(R && R.alerte); a.textContent = 'à voir'; }
+}
+function smDate(iso){ try{ return new Date(iso).toLocaleString('fr-FR', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } }
+const smMmss = s => Math.floor(s/60) + ':' + String(Math.round(s%60)).padStart(2,'0');
+function smCourbe(tests, larg){
+  const pts = tests.map((t,i) => t.allure_s ? { i, a: t.allure_s, b: t.semi_s / 21.0975, t } : null).filter(Boolean);
+  const W = Math.max(300, Math.min(760, larg || 640)), H = W < 500 ? 230 : 260, pl = 44, pr = 16, pt = 16, pb = 34, w = W-pl-pr, h = H-pt-pb;
+  const vals = [341].concat(...pts.map(p => [p.a, p.b]));
+  let lo = Math.min(...vals) - 12, hi = Math.max(...vals) + 12;
+  if(hi - lo < 50){ const m = (hi+lo)/2; lo = m-25; hi = m+25; }
+  const X = i => pl + w*(i+.5)/tests.length, Y = v => pt + h*(v-lo)/(hi-lo);
+  const step = (hi-lo) > 90 ? 30 : 15;
+  let g = '';
+  for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(26,22,18,.08)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="rgba(26,22,18,.6)">${smMmss(v)}</text>`;
+  g += tests.map((t,i) => `<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="rgba(26,22,18,.6)">S${t.semaine}${W < 500 ? '' : ' · ' + t.distance + ' km'}</text>`).join('');
+  g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(341)}" y2="${Y(341)}" stroke="#1A1612" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr}" y="${Y(341)-6}" text-anchor="end" font-size="12" fill="#1A1612">moins de 2 h</text>`;
+  if(pts.length > 1){
+    g += `<polyline fill="none" stroke="#A8852A" stroke-width="2" points="${pts.map(p => X(p.i)+','+Y(p.b)).join(' ')}"/>`;
+    g += `<polyline fill="none" stroke="#1f6fa8" stroke-width="1.5" stroke-opacity=".45" points="${pts.map(p => X(p.i)+','+Y(p.a)).join(' ')}"/>`;
+  }
+  g += pts.map(p => `<circle cx="${X(p.i)}" cy="${Y(p.b)}" r="4" fill="#A8852A" stroke="#fff" stroke-width="2"><title>Semi estimé ${smEsc(p.t.semi_estime)}</title></circle><circle cx="${X(p.i)}" cy="${Y(p.a)}" r="5.5" fill="#1f6fa8" stroke="#fff" stroke-width="2"><title>${smEsc(p.t.nom)} : ${smEsc(p.t.temps)}, ${smEsc(p.t.allure)} /km</title></circle>`).join('');
+  if(!pts.length) g += `<text x="${W/2}" y="${pt+h/2}" text-anchor="middle" font-size="13" fill="rgba(26,22,18,.6)">Pas encore de temps de test</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de progression de Flavie">${g}</svg>`;
+}
+function rendreSemi(){
+  const z = document.getElementById('smZone'), c = document.getElementById('smCount');
+  if(!z) return;
+  const R = SEMI && SEMI.res;
+  if(!R){
+    c.textContent = '';
+    z.innerHTML = '<div class="empty">Rien reçu pour l\'instant. Les données arrivent dès que Flavie ouvre son appli avec du réseau.</div>';
+    return;
+  }
+  c.textContent = 'Dernière mise à jour : ' + smDate(SEMI.maj || R.maj) + (SEMI.n > 1 ? ' · appli ouverte sur ' + SEMI.n + ' appareils, affiché : celui avec le plus de séances' : '');
+  const j = Math.round((new Date(2027,4,9) - new Date(new Date().toDateString())) / 864e5);
+  let h = '<div class="sm-stats">'
+    + `<div><b>${R.plan_fait}<small style="font-size:22px;color:var(--dim)"> / ${R.plan_total}</small></b><span>sorties du plan faites</span></div>`
+    + `<div><b>${R.bonus}</b><span>sorties bonus</span></div>`
+    + `<div><b>${R.renfo}</b><span>séances de renfo</span></div>`
+    + `<div><b>${R.semaine_en_cours ? 'S' + R.semaine_en_cours : '—'}</b><span>${R.semaine_en_cours ? 'semaine en cours' : 'début le 14 décembre'}</span></div>`
+    + `<div><b>${j > 0 ? 'J-' + j : (j === 0 ? 'Jour J' : 'Fait')}</b><span>avant le semi</span></div>`
+    + '</div>';
+  if(R.alerte) h += `<div class="sm-alerte"><b>À voir :</b> ${smEsc(R.alerte)}</div>`;
+  h += R.pourquoi ? `<div class="sm-why"><small>SON POURQUOI</small><q>${smEsc(R.pourquoi)}</q></div>` : '<div class="sm-why"><small>SON POURQUOI</small><span style="color:var(--dim);font-size:14px">Pas encore écrit (semaine 1).</span></div>';
+  h += '<div class="sm-h2">Progression</div><div class="sm-leg"><span><i style="width:10px;height:10px;border-radius:50%;background:#1f6fa8"></i>Allure moyenne du test</span><span><i style="width:18px;height:3px;background:#A8852A"></i>Allure semi estimée</span><span><i style="width:18px;height:0;border-top:2px dashed #1A1612"></i>Objectif</span></div>';
+  h += '<div class="sm-fig">' + smCourbe(R.tests || [], (z.clientWidth || 640) - 18) + '</div>';
+  h += '<div class="sm-h2">Tests</div><table class="sm-tbl stk"><thead><tr><th>Test</th><th>Temps</th><th class="r">Allure</th><th class="r">Semi estimé</th><th>Verdict</th></tr></thead><tbody>'
+    + (R.tests || []).map(t => {
+        const v = t.verdict || '', cl = /Dans les temps/.test(v) ? 'sm-ok' : (/Jouable/.test(v) ? 'sm-mid' : (/réaliste/.test(v) ? 'sm-ko' : ''));
+        return `<tr><td data-l="Test"><b>S${t.semaine}</b> · ${smEsc(t.nom)}</td><td data-l="Temps">${smEsc(t.temps) || '<span style="color:var(--dim)">à venir</span>'}</td><td class="r" data-l="Allure">${t.allure ? smEsc(t.allure) + ' /km' : ''}</td><td class="r" data-l="Semi estimé">${smEsc(t.semi_estime)}</td><td data-l="Verdict">${v ? `<span class="${cl}">${smEsc(v)}</span>` : `<span style="color:var(--dim)">repère : ${smEsc(t.repere)}</span>`}</td></tr>`;
+      }).join('') + '</tbody></table>';
+  if(R.allures) h += `<div class="count" style="margin-top:8px">Ses allures (calculées sur ${smEsc(R.allures.source)}) : footing facile ${smEsc(R.allures.facile)}, allure semi actuelle ${smEsc(R.allures.semi_actuelle)}, objectif ${smEsc(R.allures.objectif)}.</div>`;
+  h += '<div class="sm-h2">Semaine par semaine</div>';
+  const cur = R.semaine_en_cours || 1;
+  h += (R.semaines || []).map(s => {
+    const plan = s.seances.filter(x => x.statut === 'au programme'), pf = plan.filter(x => x.fait).length;
+    const passee = s.n < cur, mal = s.seances.some(x => x.douleur);
+    const etat = mal ? '<span class="sm-ko">douleur signalée</span>' : (pf === plan.length && plan.length ? '<span class="sm-ok">plan fait</span>' : (passee ? `<span class="sm-ko">${pf}/${plan.length} du plan</span>` : (pf ? `<span>${pf}/${plan.length} du plan</span>` : '')));
+    const lignes = s.seances.map(x => `<div class="sm-se"><span class="ic ${x.fait ? 'f' : 'n'}">${x.fait ? '✓' : '○'}</span><span>${smEsc(x.titre)}<br><span class="st">${smEsc(x.jour)} · ${smEsc((x.statut || '').toUpperCase())}</span></span><span class="rs">${x.ressenti ? smEsc(SM_RES[x.ressenti]) : ''}${x.douleur ? ' <span class="sm-ko">· a eu mal</span>' : ''}</span></div>`).join('');
+    return `<details class="sm-wk${s.n === cur ? ' cur' : ''}"${(s.n === cur || s.n === cur - 1) ? ' open' : ''}><summary><b>S${s.n}</b><span>${smEsc(s.debut)} · ${smEsc(s.bloc)}</span><em>${etat}</em></summary>${lignes}</details>`;
+  }).join('');
+  z.innerHTML = h;
+}
+
 function ouvrirPanneau(q){
   PANNEAU = q;
-  ['pAccueil','pClients','pProspects','pFlash'].forEach(id => {
+  ['pAccueil','pClients','pProspects','pFlash','pSemi'].forEach(id => {
     const el = document.getElementById(id); if(el) el.classList.remove('on');
   });
   if(q === 'complet' || q === 'mental' || q === 'parents'){
@@ -2085,6 +2221,9 @@ function ouvrirPanneau(q){
     document.getElementById('pProspects').classList.add('on');
   } else if(q === 'flash'){
     document.getElementById('pFlash').classList.add('on');
+  } else if(q === 'semi'){
+    document.getElementById('pSemi').classList.add('on');
+    if(cleCoach) chargerSemi(cleCoach);
   } else {
     PANNEAU = 'accueil';
     document.getElementById('pAccueil').classList.add('on');
@@ -2106,6 +2245,7 @@ function majAccueil(){
     if(a){ a.hidden = !alerte[k]; a.textContent = alerte[k] + ' à voir'; }
   });
   const nf = document.getElementById('hnFlash'); if(nf) nf.textContent = (NB_FLASH === null ? '·' : NB_FLASH);
+  majAccueilSemi();
   const np = document.getElementById('hnProspects'); if(np) np.textContent = (NB_PROSPECTS === null ? '·' : NB_PROSPECTS);
   const ap = document.getElementById('haProspects');
   if(ap){ ap.hidden = !NB_PROS_ACTION; ap.textContent = NB_PROS_ACTION + ' à faire'; }
