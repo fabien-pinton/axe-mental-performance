@@ -20,7 +20,7 @@
    PICTURE: le dossard compte à rebours + la courbe de progression
    COLOUR and TYPE: rouge tartan, encre profonde, jaune dossard ; Barlow Condensed + Inter
    LAYOUT: colonne app mobile, bande tartan en tête, cartes de séances empilées */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#14161c);--card:light-dark(#fff,#1e2129);--ink:light-dark(#1b1f2a,#eef0f4);--mut:light-dark(#5d6372,#a3a9b8);--line:light-dark(#e4e0da,#2e323d);--tar:#c4472e;--tar2:#a83a24;--bib:#f4e04d;--ok:#2f8f5b;--soft:light-dark(#fbeae5,#3a221d);--s1:light-dark(#1f6fa8,#4a9be0);--s2:light-dark(#c4472e,#e0674c);--grid:light-dark(#ece8e2,#2a2e38)}
+:root{color-scheme:light;--bg:#FDFAF5;--cream2:#F4EDE1;--card:#FFFFFF;--ink:#1A1612;--mut:#6B6258;--line:#E8DFD0;--gold:#A8852A;--tar:#c4472e;--tar2:#a83a24;--bib:#f4e04d;--ok:#2f8f5b;--soft:#F9E1D9;--pastel:#FDF3EE;--s1:#1f6fa8;--s2:#c4472e;--grid:#EFE7DA}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
@@ -86,21 +86,24 @@ button,select,input{font:inherit;color:inherit}
 .mental b{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .alert{background:var(--soft);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:none}
 .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-bottom:12px;display:grid;grid-template-columns:64px 1fr;gap:4px 14px}
-.s .day{grid-row:span 3;text-align:center;border-radius:10px;padding:8px 0;background:var(--bg);font-family:"Barlow Condensed";font-weight:800;font-size:28px;line-height:1;align-self:start}
+.s .day{grid-row:span 4;text-align:center;border-radius:10px;padding:8px 0;background:var(--bg);font-family:"Barlow Condensed";font-weight:800;font-size:28px;line-height:1;align-self:start}
 .s .day small{display:block;font:500 12px Inter;color:var(--mut);margin-bottom:3px}
 .s h3{font-size:24px;font-weight:600}
 .dur{font-family:Inter;font-size:14px;color:var(--mut);font-weight:500;white-space:nowrap}
-.tag{display:inline-block;font:600 12px Inter;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--mut);vertical-align:middle;margin-left:4px;border:1px solid var(--line)}.t-p{background:var(--tar);color:#fff;border-color:var(--tar)}.t-c{background:var(--soft);color:var(--tar);border-color:transparent}.t-f{background:transparent;border-style:dashed}
-.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:-4px 0 14px}.key .tag{margin:0 4px 0 0}
+.tag{display:inline-block;font:600 12px Inter;text-transform:uppercase;letter-spacing:.02em;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--mut);vertical-align:middle;margin-left:4px;border:1px solid var(--line)}.t-p{background:var(--tar);color:#fff;border-color:var(--tar)}.t-c{background:#fff;color:var(--tar);border-color:#F1CFC3}.t-f{background:#fff;color:var(--mut);border-color:var(--line)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--cream2);padding:10px 12px;border-radius:10px;font-size:13px;color:var(--mut);margin:-4px 0 14px}.key .tag{margin:0 4px 0 0}
 .s ol{margin:4px 0 0;padding-left:20px}.s li{margin-bottom:4px}
 .subl{padding-left:4px;margin:4px 0 0}.s li.sub{list-style:none}.s li.sub::before{content:"› ";color:var(--tar);font-weight:600}
 .pc{color:var(--tar);white-space:nowrap}
+.s.st-p{background:var(--soft);border-color:#F1CFC3}.s.st-c{background:var(--pastel);border-color:#F6E2D8}.s.st-w{background:#fff}
+.s .day{background:var(--bg)}.st-p .day,.st-c .day{background:#fff}
 .k-longue .day{background:var(--tar);color:#fff}.k-longue .day small{color:#fff}
 .k-test{border:2px solid var(--bib)}.k-test .day{background:var(--bib);color:#1b1f2a}.k-test .day small{color:#1b1f2a}
 .k-course{border:2px solid var(--tar)}.k-course .day{background:var(--bib);color:#1b1f2a}.k-course .day small{color:#1b1f2a}
 .k-cross .day,.k-repos .day,.k-renfo .day,.k-bonus .day{background:transparent;border:1px dashed var(--line)}
-.k-bonus,.k-renfo{background:light-dark(#fbfaf8,#1a1d24)}
 .k-bonus .day{font-size:16px}
+.lbl{grid-column:2;font:700 12px Inter;letter-spacing:.08em;color:var(--tar)}.st-w .lbl{color:var(--mut)}
+@media(max-width:520px){.lbl{grid-column:1}}
 .ctl{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .ctl button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;cursor:pointer;font-size:14px}
 .ctl .chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -179,14 +182,6 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:30px 16px 40px}
     </ul>
   </div>
 
-  <div class="box">
-    <h2>Réglages</h2>
-    <div class="row">
-      <label>Sortie de semaine<select id="mid"><option value="1">Mardi (conseillé)</option><option value="2">Mercredi</option></select></label>
-      <label>Zone vacances<select id="zone"><option>A</option><option>B</option><option>C</option></select></label>
-    </div>
-    <p class="note" id="midnote"></p>
-  </div>
 
   <div class="box">
     <h2>Les règles du jeu</h2>
@@ -298,7 +293,7 @@ function sess(i){const W0=W[i];const out=[];const mon=addD(START,i*7);const L=LV
  else if(cx)out.push({id:'thu',d:addD(mon,3),t:'Cross training',k:'cross',m:60,cx:1,on:1,tag:'habituel',l:['Ta séance habituelle. Si les jambes sont lourdes, allège les sauts.']});
  else out.push({id:'thu',d:addD(mon,3),...RA(L||1),t:'Renfo A · remplace le cross training',tag:'conseillé',cx:1,on:0});
  if(L&&i<19&&!W0.fete)out.push({id:'rb',d:addD(mon,4),...RB(L),tag:'conseillé'});
- if(BON[i])out.push({id:'bon',bonus:1,t:'Sortie bonus',m:BON[i],k:'bonus',tag:'facultative',l:[`${BON[i]} min de footing facile à {facile}, tout le long`,W0.fete?'Pendant les fêtes : le lundi ou le mercredi matin, jamais le lendemain d\'un réveillon':'Le jour qui t\'arrange : lundi ou vendredi, c\'est l\'idéal. Jamais la veille de la sortie longue','Fatiguée, jambes lourdes ? Tu ne la fais pas : elle est en plus']});
+ if(BON[i])out.push({id:'bon',bonus:1,t:'Sortie bonus',m:BON[i],k:'bonus',tag:'facultatif',l:[`${BON[i]} min de footing facile à {facile}, tout le long`,W0.fete?'Pendant les fêtes : le lundi ou le mercredi matin, jamais le lendemain d\'un réveillon':'Le jour qui t\'arrange : lundi ou vendredi, c\'est l\'idéal. Jamais la veille de la sortie longue','Fatiguée, jambes lourdes ? Tu ne la fais pas : elle est en plus']});
  out.push({id:'sun',d:addD(mon,6),...W0.lo,tag:'au programme'});return out}
 const isRun=k=>/-(mid|sun)$/.test(k);
 function header(){const d=Math.round((RACE-day0())/864e5);$('jx').textContent=d>0?'J-'+d:d===0?'Jour J':'Fini !';
@@ -319,7 +314,8 @@ function verdict(i){const p=pred(i);if(!p)return '';const T=TESTS[i];
  if(p<=T.seuil)return `<span class="ok">✓ Dans les temps pour passer sous les 2 h.</span>`;
  if(p<=T.seuil+180)return `<span class="mid">Jouable : continue comme ça, le prochain test dira.</span>`;
  return `<span class="ko">Objectif réaliste aujourd'hui : ${hms(p)}. On garde le cap, l'allure du jour J s'ajustera.</span>`}
-const seuilTxt=T=>T.seuil===null?'—':hms(T.k==='allure'?341.3*15:T.seuil/Math.pow(HM/T.d,1.06));
+const ms=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const seuilTxt=T=>T.seuil===null?'—':ms(T.k==='allure'?341.3*15:T.seuil/Math.pow(HM/T.d,1.06));
 function list(l,M){let h='',open=false;l.forEach((x,j)=>{if(x[0]==='>'){if(!open){h=h.replace(/<\/li>$/,'');h+='<ul class="subl">';open=true}h+=`<li class="sub">${fill(x.slice(1),M)}</li>`}else{if(open){h+='</ul></li>';open=false}h+=`<li>${fill(x,M)}</li>`}});if(open)h+='</ul></li>';return h}
 function render(){const M=model();const ss=sess(sel);const w=W[sel];const mon=addD(START,sel*7);const R=['Facile','Ok','Dur','Très dur'];
  $('week').innerHTML=`<span class="ph">${PH[w.ph]}${w.rec?' · semaine allégée':''}${w.race?' · semaine de course':''}${w.fete?' · fêtes':''}</span>
@@ -327,15 +323,14 @@ function render(){const M=model();const ss=sess(sel);const w=W[sel];const mon=ad
  <div class="alert" id="alert"></div>
  ${w.note?`<div class="alert" style="display:block">${w.note}</div>`:''}
  <div class="mental"><b>Le mental de la semaine</b>${w.mt}</div>
- <div class="key"><span><span class="tag t-p">au programme</span>indispensable pour l'objectif</span><span><span class="tag t-c">conseillé</span>fortement recommandé, à faire si possible</span><span><span class="tag t-f">facultative</span>en plus, seulement si tu te sens bien</span></div>
  ${ss.map(s=>{const key=sel+'-'+s.id,L=st.log[key]||{};const run=['mid','sun','bon'].includes(s.id)&&s.k!=='course';
   const km=(s.k==='longue'||s.k==='bonus')&&s.m?`<span class="dur"> · environ ${Math.round(s.m*60/((M.facile[0]+M.facile[1])/2))} km</span>`:'';
   const day=s.d?`<small>${fd(s.d,{weekday:'short'}).replace('.','')}</small>${s.d.getDate()}`:`<small>bonus</small>au choix`;
   const T=s.ti!==undefined?TESTS[s.ti]:null;
-  const tin=T?`<div class="tin"><label>Mon temps sur ${T.d} km (h:min:s ou min:s)<input data-test="${s.ti}" inputmode="numeric" placeholder="${T.d===5?'ex. 28:30':T.d===10?'ex. 58:00':'ex. 1:27:00'}" value="${esc(st.tests[s.ti]||'')}"></label>
+  const tin=T?`<div class="tin"><label>Mon temps sur ${T.d} km (min:s)<input data-test="${s.ti}" inputmode="numeric" placeholder="${T.d===5?'ex. 28:30':T.d===10?'ex. 58:00':'ex. 87:00'}" value="${esc(st.tests[s.ti]||'')}"></label>
    <div class="res">${tsec(s.ti)?`Vitesse moyenne : <b>${mmss(tsec(s.ti)/T.d,1)} /km</b> · ${verdict(s.ti)}`:(T.seuil?`<span class="note">Repère pour viser moins de 2 h : ${seuilTxt(T)} ou mieux.</span>`:'')}</div></div>`:'';
-  return `<article class="s k-${s.k}"><div class="day">${day}</div>
-  <h3>${s.t} ${s.m?`<span class="dur">· ${s.m} min</span>`:''}${km}${s.tag?`<span class="tag ${{'au programme':'t-p','conseillé':'t-c','facultative':'t-f'}[s.tag]||''}">${s.tag}</span>`:''}</h3>
+  return `<article class="s k-${s.k} ${{'au programme':'st-p','conseillé':'st-c'}[s.tag]||'st-w'}"><div class="day">${day}</div>
+  ${s.tag?`<div class="lbl">${s.tag.toUpperCase()}</div>`:''}<h3>${s.t} ${s.m?`<span class="dur">· ${s.m} min</span>`:''}${km}</h3>
   <div><ol>${list(s.l,M)}</ol></div>${tin}
   <div class="ctl">${s.k==='repos'?'':`<button class="chk" data-k="${key}"${s.k==='renfo'?' data-renfo="1"':''} aria-pressed="${!!L.d}">${L.d?'✓ Fait':'Marquer comme fait'}</button>`}
    ${run&&L.d?R.map((r,j)=>`<button class="r" data-k="${key}" data-r="${j+1}" aria-pressed="${L.r===j+1}">${r}</button>`).join('')+`<button class="pain" data-k="${key}" aria-pressed="${!!L.pain}">J'ai eu mal</button>`:''}
@@ -343,7 +338,7 @@ function render(){const M=model();const ss=sess(sel);const w=W[sel];const mon=ad
  const a=alertMsg();if(a){$('alert').textContent=a;$('alert').style.display='block'}
  strip();header()}
 function testTable(){
- $('ttab').innerHTML='<thead><tr><th>Test</th><th>Mon temps</th><th class="r">Vitesse moy.</th><th class="r">Semi estimé</th><th>Repère &lt; 2 h</th></tr></thead><tbody>'+TESTS.map((T,i)=>{const t=tsec(i),p=pred(i);
+ $('ttab').innerHTML='<thead><tr><th>Test</th><th>Mon temps (min:s)</th><th class="r">Vitesse moy.</th><th class="r">Semi estimé</th><th>Repère &lt; 2 h</th></tr></thead><tbody>'+TESTS.map((T,i)=>{const t=tsec(i),p=pred(i);
   return `<tr><td><b>S${T.w+1}</b> · ${T.n}</td><td><input data-test="${i}" inputmode="numeric" style="width:110px" placeholder="—" value="${esc(st.tests[i]||'')}"></td><td class="r">${t?mmss(t/T.d,1)+' /km':''}</td><td class="r">${p?hms(p):''}</td><td>${t&&T.seuil!==null?verdict(i):`<span class="note">${seuilTxt(T)}</span>`}</td></tr>`}).join('')+'</tbody>'}
 /* Courbe */
 const svg=$('chart'),tip=$('tip');
@@ -380,7 +375,6 @@ function pacesTable(){const M=model();
  $('paces').innerHTML=rows.map(r=>`<tr><td><b>${r[0]}</b><br><span class="note">${r[2]}<br>Sensation : ${r[3]}</span></td><td class="r">${fill(r[1],M)}</td></tr>`).join('');
  $('src').textContent=M.src>=0?`Calculé à partir de ton dernier test (semaine ${TESTS[M.src].w+1}). Tes allures se mettent à jour à chaque nouveau test.`:`Estimé à partir de ton allure habituelle (${mmss(parseT(st.hab)||360)} /km). Dès que tu entres le temps de ton repère 5 km (semaine 1), toutes tes allures se calent dessus.`}
 function planTable(){$('plan').innerHTML='<thead><tr><th>Sem.</th><th>Bloc</th><th>Sortie de semaine</th><th>Sortie du dimanche</th><th>Bonus</th></tr></thead><tbody>'+W.map((w,i)=>`<tr data-w="${i}" style="cursor:pointer"><td><b>S${i+1}</b> · ${fd(addD(START,i*7),{day:'numeric',month:'short'})}</td><td>${PH[w.ph]}${w.rec?' (allégée)':''}</td><td>${w.mid.t}${w.mid.m?' · '+w.mid.m+' min':''}</td><td>${w.lo.k==='test'?'<b>'+w.lo.t+'</b>':w.lo.t}${w.lo.m?' · '+w.lo.m+' min':''}</td><td>${BON[i]?BON[i]+' min':'—'}</td></tr>`).join('')+'</tbody>'}
-function midNote(){$('midnote').textContent=st.mid==2?"Mercredi puis cross training le jeudi : deux jours d'effort de suite. Garde le cross training plus léger les semaines de fractionné.":"Mardi laisse un jour de repos avant le cross training du jeudi."}
 function all(){pacesTable();testTable();render();draw()}
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){sel=+b.dataset.w;render()}});
 $('plan').addEventListener('click',e=>{const r=e.target.closest('[data-w]');if(r){sel=+r.dataset.w;render();$('week').scrollIntoView({behavior:'smooth'})}});
@@ -395,11 +389,9 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(b.classList.contains('pain'))L.pain=!L.pain}
  save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.test!==undefined){st.tests[t.dataset.test]=t.value.trim();save();all()}});
-$('mid').value=st.mid;$('zone').value=st.zone;$('hab').value=st.hab;
-$('mid').onchange=e=>{st.mid=+e.target.value;save();midNote();render()};
-$('zone').onchange=e=>{st.zone=e.target.value;st.cx={};save();render()};
+st.mid=1;st.zone='A';$('hab').value=st.hab;
 $('hab').oninput=e=>{st.hab=e.target.value;save();pacesTable();render()};
-midNote();planTable();all();
+planTable();all();
 }
 </script>
 <script>
