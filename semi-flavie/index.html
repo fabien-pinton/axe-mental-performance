@@ -17,24 +17,24 @@
 <style>
 /* VOICE: complice et motivante, carnet de coach personnel
    IDEA: un dossard de course épinglé sur une piste en tartan
-   PICTURE: le dossard compte à rebours + la piste des 18 semaines
+   PICTURE: le dossard compte à rebours + la courbe de progression
    COLOUR and TYPE: rouge tartan, encre profonde, jaune dossard ; Barlow Condensed + Inter
    LAYOUT: colonne app mobile, bande tartan en tête, cartes de séances empilées */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#14161c);--card:light-dark(#fff,#1e2129);--ink:light-dark(#1b1f2a,#eef0f4);--mut:light-dark(#5d6372,#a3a9b8);--line:light-dark(#e4e0da,#2e323d);--tar:#c4472e;--tar2:#a83a24;--bib:#f4e04d;--ok:#2f8f5b;--soft:light-dark(#fbeae5,#3a221d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f2,#14161c);--card:light-dark(#fff,#1e2129);--ink:light-dark(#1b1f2a,#eef0f4);--mut:light-dark(#5d6372,#a3a9b8);--line:light-dark(#e4e0da,#2e323d);--tar:#c4472e;--tar2:#a83a24;--bib:#f4e04d;--ok:#2f8f5b;--soft:light-dark(#fbeae5,#3a221d);--s1:light-dark(#1f6fa8,#4a9be0);--s2:light-dark(#c4472e,#e0674c);--grid:light-dark(#ece8e2,#2a2e38)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.note{font-size:14px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--tar);background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.35) calc(25% - 2px) 25%);color:#fff;padding:28px 0 34px}
+.hero{background:var(--tar);background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.35) calc(25% - 2px) 25%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 34px}
 .hero h1{font-size:clamp(34px,7vw,50px);font-weight:800;text-wrap:balance}
 .hero p{margin:4px 0 20px;opacity:.92}
 .bib{background:#fff;color:#1b1f2a;border-radius:14px;padding:18px 20px 16px;box-shadow:0 10px 0 var(--tar2),0 18px 30px rgba(0,0,0,.25);position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center}
@@ -48,14 +48,14 @@ button,select,input{font:inherit;color:inherit}
 .bib .full{grid-column:1/-1}
 @media(max-width:480px){.bib{grid-template-columns:1fr}}
 </style>
-<header class="hero" style="padding-top:calc(28px + env(safe-area-inset-top))">
+<header class="hero">
   <div class="wrap">
     <h1>Objectif semi, Flavie</h1>
-    <p>18 semaines, du lundi 4 janvier au dimanche 9 mai 2027.</p>
+    <p>21 semaines, du lundi 14 décembre 2026 au dimanche 9 mai 2027.</p>
     <div class="bib">
       <div class="big num" id="jx">J-</div>
-      <div><div class="race">Semi-marathon · 21,1 km</div><div class="lab" id="jtxt">dimanche 9 mai 2027</div></div>
-      <div class="full"><div class="lab" id="prog">0 sortie faite sur 36</div><div class="bar"><i id="progbar" style="width:0"></i></div></div>
+      <div><div class="race">Semi · 21,1 km · moins de 2 h</div><div class="lab" id="jtxt">dimanche 9 mai 2027 · allure visée 5:41 /km</div></div>
+      <div class="full"><div class="lab" id="prog"></div><div class="bar"><i id="progbar" style="width:0"></i></div><div class="lab" id="prog2" style="margin-top:6px"></div></div>
     </div>
   </div>
 </header>
@@ -67,6 +67,7 @@ button,select,input{font:inherit;color:inherit}
 .chip.cur{border-color:var(--tar)}
 .chip.sel{background:var(--tar);border-color:var(--tar);color:#fff}.chip.sel small{color:#fff}
 .chip.done{box-shadow:inset 0 -5px 0 var(--ok)}
+.chip.tst::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--bib);margin-top:3px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .nav button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 .nav .today{background:var(--ink);color:var(--bg);border:0}
@@ -85,21 +86,30 @@ button,select,input{font:inherit;color:inherit}
 .mental b{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .alert{background:var(--soft);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:none}
 .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-bottom:12px;display:grid;grid-template-columns:64px 1fr;gap:4px 14px}
-.s .day{grid-row:span 3;text-align:center;border-radius:10px;padding:8px 0;background:var(--bg);font-family:"Barlow Condensed";font-weight:800;font-size:28px;line-height:1}
+.s .day{grid-row:span 3;text-align:center;border-radius:10px;padding:8px 0;background:var(--bg);font-family:"Barlow Condensed";font-weight:800;font-size:28px;line-height:1;align-self:start}
 .s .day small{display:block;font:500 12px Inter;color:var(--mut);margin-bottom:3px}
 .s h3{font-size:24px;font-weight:600}
-.s .dur{font-family:Inter;font-size:14px;color:var(--mut);font-weight:500;white-space:nowrap}
-.s ol{margin:4px 0 0;padding-left:20px}.s li{margin-bottom:4px}.pc{color:var(--tar);white-space:nowrap}.tips{padding-left:18px;margin:6px 0 0}.tips li{margin-bottom:8px}
-.s .pace{font-size:14px;color:var(--tar);font-weight:600}
+.dur{font-family:Inter;font-size:14px;color:var(--mut);font-weight:500;white-space:nowrap}
+.tag{display:inline-block;font:600 12px Inter;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--mut);vertical-align:middle;margin-left:4px;border:1px solid var(--line)}.t-p{background:var(--tar);color:#fff;border-color:var(--tar)}.t-c{background:var(--soft);color:var(--tar);border-color:transparent}.t-f{background:transparent;border-style:dashed}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:-4px 0 14px}.key .tag{margin:0 4px 0 0}
+.s ol{margin:4px 0 0;padding-left:20px}.s li{margin-bottom:4px}
+.subl{padding-left:4px;margin:4px 0 0}.s li.sub{list-style:none}.s li.sub::before{content:"› ";color:var(--tar);font-weight:600}
+.pc{color:var(--tar);white-space:nowrap}
 .k-longue .day{background:var(--tar);color:#fff}.k-longue .day small{color:#fff}
+.k-test{border:2px solid var(--bib)}.k-test .day{background:var(--bib);color:#1b1f2a}.k-test .day small{color:#1b1f2a}
 .k-course{border:2px solid var(--tar)}.k-course .day{background:var(--bib);color:#1b1f2a}.k-course .day small{color:#1b1f2a}
-.k-cross .day,.k-repos .day{background:transparent;border:1px dashed var(--line)}
+.k-cross .day,.k-repos .day,.k-renfo .day,.k-bonus .day{background:transparent;border:1px dashed var(--line)}
+.k-bonus,.k-renfo{background:light-dark(#fbfaf8,#1a1d24)}
+.k-bonus .day{font-size:16px}
 .ctl{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .ctl button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;cursor:pointer;font-size:14px}
 .ctl .chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .ctl .r[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctl .pain[aria-pressed=true]{background:var(--tar);color:#fff;border-color:var(--tar)}
-@media(max-width:520px){.s{grid-template-columns:1fr}.s .day{grid-row:auto;display:flex;gap:8px;align-items:baseline;justify-content:flex-start;padding:6px 10px;font-size:22px;width:max-content}.ctl{grid-column:1}}
+.tin{grid-column:2;margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.tin label{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.res{margin-top:6px;font-size:15px}
+@media(max-width:520px){.s{grid-template-columns:1fr}.s .day{grid-row:auto;display:flex;gap:8px;align-items:baseline;justify-content:flex-start;padding:6px 10px;font-size:22px;width:max-content}.ctl,.tin{grid-column:1}}
 </style>
 <main class="wrap wk" id="week" aria-live="polite"></main>
 
@@ -110,26 +120,62 @@ button,select,input{font:inherit;color:inherit}
 label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 input,select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
 input{width:130px}
-table{width:100%;border-collapse:collapse;margin-top:8px}
-td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{padding-right:12px}td:last-child{text-align:right;font-weight:600;white-space:nowrap}
-.note{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px 6px 0}
+td{padding:10px 8px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+.r{text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:3px;border-radius:2px;display:inline-block}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.fig{position:relative;min-height:300px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.ok{color:var(--ok);font-weight:600}.mid{color:#b07d00;font-weight:600}.ko{color:var(--tar);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section class="wrap">
+  <div class="box" id="progression">
+    <h2>Ma progression</h2>
+    <p class="note">À chaque test, entre ton temps : l'appli calcule ta vitesse moyenne au kilomètre et le temps que tu peux viser sur le semi. La ligne pointillée, c'est l'allure du moins de 2 h.</p>
+    <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>Allure moyenne du test</span><span><i class="sw" style="background:var(--s2)"></i>Allure semi que tu peux tenir</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px)"></i>Objectif 5:41 /km</span></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Courbe de progression des allures"></svg><div class="tip" id="tip"></div></div>
+    <table class="stack" id="ttab"></table>
+  </div>
+</section>
+
+<style>
+.tips{padding-left:18px;margin:6px 0 0}.tips li{margin-bottom:8px}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details p,details ul{margin:0 0 12px}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:30px 16px 40px}
+.logo{display:inline-block;background:#000;border-radius:14px;padding:14px 18px;margin-bottom:12px}.logo img{display:block;width:min(260px,60vw);height:auto}
 </style>
 <section class="wrap">
   <div class="box" id="allures">
     <h2>Mes allures et ce qu'elles veulent dire</h2>
     <p class="note" id="src"></p>
-    <div class="row"><label>Mon allure habituelle (min:s /km)<input id="hab" inputmode="numeric" placeholder="6:00"></label><label>Chrono test 5 km (min:s)<input id="t5" inputmode="numeric" placeholder="après la semaine 4"></label></div>
+    <div class="row"><label>Mon allure habituelle (min:s /km)<input id="hab" inputmode="numeric" placeholder="6:00"></label></div>
     <table id="paces"></table>
   </div>
+
+  <div class="box">
+    <h2>Le programme complet</h2>
+    <p class="note">Touche une ligne pour ouvrir la semaine. Chaque semaine : 2 sorties du plan, 1 sortie bonus facultative, 2 renfos à la maison (3 en vacances scolaires d'hiver et de printemps, quand il n'y a pas de cross training). Les 2 semaines de fêtes sont allégées.</p>
+    <table class="stack" id="plan"></table>
+  </div>
+
   <div class="box">
     <h2>Courir avec Strava</h2>
     <ul class="tips">
-      <li><b>Avant de partir</b> : dans les réglages d'enregistrement de Strava, active les annonces vocales à chaque kilomètre. Tu entendras ton allure sans regarder l'écran.</li>
-      <li><b>L'allure affichée bouge</b> : arbres, virages, immeubles font sauter le GPS de ±20 s/km. Jette un œil toutes les 1 à 2 minutes, pas en continu, et vise le milieu de la fourchette.</li>
+      <li><b>Avant de partir</b> : dans les réglages d'enregistrement de Strava, active les annonces vocales à chaque kilomètre. Tu entends ton allure sans regarder l'écran.</li>
+      <li><b>L'allure affichée bouge</b> : arbres, virages, immeubles font sauter le GPS de ±20 s/km. Regarde toutes les 1 à 2 minutes, pas en continu, et vise le milieu de la fourchette.</li>
       <li><b>Footing facile</b> : c'est le piège n°1. Si Strava affiche plus vite que la fourchette « footing facile », ralentis, même si tu te sens bien. Courir lentement fait progresser.</li>
-      <li><b>Fractionné</b> : lance un minuteur d'intervalles sur ton téléphone (ou ta montre) pour les durées, et regarde l'allure moyenne de chaque bloc plutôt que l'allure instantanée.</li>
+      <li><b>Fractionné</b> : lance un minuteur d'intervalles sur ton téléphone ou ta montre pour les durées, et regarde l'allure moyenne de chaque bloc plutôt que l'allure instantanée.</li>
+      <li><b>Tests</b> : à la fin, note le temps total que Strava affiche pour la distance du test, et entre-le dans l'appli.</li>
       <li><b>Montées et vent</b> : l'allure baisse, c'est normal. Garde l'effort (la respiration), pas le chiffre.</li>
-      <li><b>Après la sortie</b> : regarde tes temps au kilomètre dans l'activité. Des temps proches les uns des autres = sortie bien gérée. Puis coche la séance ici et note ton ressenti.</li>
     </ul>
   </div>
 
@@ -137,157 +183,223 @@ td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}td:first-c
     <h2>Réglages</h2>
     <div class="row">
       <label>Sortie de semaine<select id="mid"><option value="1">Mardi (conseillé)</option><option value="2">Mercredi</option></select></label>
-      <label>Au départ, je cours…<select id="lvl"><option value="std">30 min sans m'arrêter</option><option value="deb">moins de 30 min</option></select></label>
       <label>Zone vacances<select id="zone"><option>A</option><option>B</option><option>C</option></select></label>
     </div>
     <p class="note" id="midnote"></p>
   </div>
-</section>
 
-<style>
-details{border-top:1px solid var(--line);padding:4px 0}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-details p,details ul{margin:0 0 12px}
-.logo{display:inline-block;background:#000;border-radius:14px;padding:14px 18px;margin-bottom:12px}.logo img{display:block;width:min(260px,60vw);height:auto}footer{text-align:center;color:var(--mut);font-size:14px;padding:30px 16px 40px}
-</style>
-<section class="wrap">
   <div class="box">
     <h2>Les règles du jeu</h2>
-        <details><summary>Échauffement et retour au calme</summary><p>Les 15 premières minutes de chaque séance sont toujours en facile. Finis toujours par 5 à 10 min de trot, puis quelques étirements doux des mollets, cuisses et fessiers.</p></details>
-    <details><summary>Si tu rates une séance</summary><p>On ne rattrape pas. Si c'est la sortie de semaine, passe à la suivante. Si c'est la sortie longue, fais-la le dimanche suivant comme prévu. Ne jamais courir deux jours de suite pour compenser.</p></details>
+    <details><summary>Échauffement et retour au calme</summary><p>Les 15 premières minutes de chaque séance sont toujours en facile. Finis toujours par quelques minutes de trot puis de marche, et quelques étirements doux des mollets, cuisses et fessiers.</p></details>
+    <details><summary>La sortie bonus</summary><p>Elle est en plus. Tu la fais seulement si tu te sens bien, toujours en footing facile, jamais la veille de la sortie longue. Elle augmente tes chances de passer sous les 2 h, mais la sauter ne met rien en danger.</p></details>
+    <details><summary>Le renfo à la maison</summary><p>30 minutes, sans matériel : un tapis et une marche ou une chaise solide. Il protège tes genoux, tes chevilles et ton dos, et rend ta foulée plus efficace en fin de course. Mouvements lents et contrôlés : la qualité avant le nombre.</p></details>
+    <details><summary>Si tu rates une séance</summary><p>On ne rattrape pas. Si c'est la sortie de semaine, passe à la suivante. Si c'est un test, fais-le la semaine suivante à la place de la sortie de semaine. Ne cours jamais deux jours de suite pour compenser.</p></details>
     <details><summary>Douleurs</summary><p>Une gêne qui disparaît à l'échauffement, ça passe. Une douleur vive, qui te fait boiter, ou qui dure plus de 48 h : arrête, repose-toi et consulte un médecin ou un kiné avant de reprendre.</p></details>
-    <details><summary>Sommeil, eau, carburant</summary><ul><li>Le sommeil est ton premier outil de récupération : vise des nuits régulières, surtout la veille des sorties longues.</li><li>Bois régulièrement dans la journée. Au-delà de 75 min de course, emporte de l'eau.</li><li>À partir de la semaine 11, teste pendant les sorties longues ce que tu prendras le jour J (gel, pâte de fruits) : rien de nouveau le jour de la course.</li></ul></details>
-    <details><summary>Le jour J</summary><ul><li>Petit-déjeuner 3 h avant, déjà testé à l'entraînement.</li><li>Pars plus lentement que l'allure semi sur les 2 premiers km : l'excitation trompe.</li><li>Bois un peu à chaque ravitaillement.</li><li>Tenue et chaussures déjà portées en sortie longue.</li></ul></details>
+    <details><summary>Sommeil, eau, carburant</summary><ul><li>Le sommeil est ton premier outil de récupération : des nuits régulières, surtout la veille des sorties longues.</li><li>Bois régulièrement dans la journée. Au-delà de 75 min de course, emporte de l'eau.</li><li>À partir de la semaine 12, teste pendant les sorties longues ce que tu prendras le jour J (gel, pâte de fruits) : rien de nouveau le jour de la course.</li></ul></details>
+    <details><summary>Le jour J</summary><ul><li>Petit-déjeuner 3 h avant, déjà testé à l'entraînement.</li><li>Les 2 premiers km un peu plus lentement que l'allure visée : l'excitation trompe.</li><li>Bois un peu à chaque ravitaillement.</li><li>Tenue et chaussures déjà portées en sortie longue.</li></ul></details>
   </div>
 </section>
-<footer><a class="logo" href="https://fabien-pinton.fr"><img src="logo-axe.jpg" alt="AXE Mental Performance" width="320" height="auto"></a><div>Préparé pour Flavie par Fabien Pinton · AXE Mental Performance</div><div>Tes données restent sur ton téléphone.</div></footer>
+<footer><a class="logo" href="https://fabien-pinton.fr"><img src="logo-axe.jpg" alt="AXE Mental Performance"></a><div>Préparé pour Flavie par Fabien Pinton · AXE Mental Performance</div><div>Tes données restent sur ton téléphone.</div></footer>
 
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
 {
-const START=new Date(2027,0,4),RACE=new Date(2027,4,9);
-const KEY='flavie-semi-v1';
-let st={mid:1,lvl:'std',zone:'A',t5:'',hab:'6:00',log:{},cx:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const START=new Date(2026,11,14),RACE=new Date(2027,4,9),GOAL=7200,HM=21.0975;
+const KEY='flavie-semi-v2';
+let st={mid:1,zone:'A',hab:'6:00',log:{},cx:{},tests:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s);if(!st.tests)st.tests={}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const PH={F:'Fondation',D:'Développement',S:'Spécifique',A:'Affûtage'};
 const WU='Échauffement : 15 min de footing facile à {facile}';
 const CD=m=>`Retour au calme : ${m} min de trot à {trot}, puis 5 min de marche`;
 const LD=n=>`${n} lignes droites : sur environ 100 m de plat, pars à ton allure de footing et accélère un peu toutes les 5 secondes pour finir vers {ld}. Relâchée, jamais un sprint. Entre chaque : 1 min de marche ou de trot en revenant au départ`;
+const HILL="Dans les montées, ralentis autant qu'il faut pour garder la même respiration : là, c'est la sensation qui commande, pas Strava";
 const fac=(m,n)=>({t:'Footing + lignes droites',m:m+5,k:'facile',l:[`${m} min de footing facile à {facile}, tout le long`,LD(n)]});
-const lng=(m,x)=>({t:m>=100?'Sortie longue · la plus longue':'Sortie longue',m,k:'longue',l:x?[`${m} min au total, en facile à {facile}`,x,'Dans les montées, ralentis autant qu\'il faut pour garder la même respiration : là, c\'est la sensation qui commande, pas Strava']:[`${m} min en facile à {facile}, de façon régulière`,'Les 10 premières minutes encore plus lentement, vers le haut de la fourchette','Dans les montées, ralentis autant qu\'il faut pour garder la même respiration : là, c\'est la sensation qui commande, pas Strava']});
+const lng=(m,x)=>({t:'Sortie longue',m,k:'longue',l:x?[`${m} min au total, en facile à {facile}`,x,HILL]:[`${m} min en facile à {facile}, de façon régulière`,'Les 10 premières minutes encore plus lentement, vers le haut de la fourchette',HILL]});
 const q=(t,m,body,cd)=>({t,m,k:'qualite',l:[WU,...body,CD(cd)]});
-const T5={t:'Test 5 km',m:45,k:'test',l:[WU+', avec 3 lignes droites à la fin','5 km au maximum de tes moyens, mais réguliers : pars vers {10k} sur le 1er km, puis accélère si tu te sens bien','Garde ton allure moyenne sur Strava : c\'est elle qui compte',CD(10),'Entre ton chrono dans « Mes allures » : toutes tes allures se recalculent']};
+/* Tests de progression */
+const TESTS=[
+ {w:0,s:'mid',d:5,k:'chrono',seuil:null,n:'Repère 5 km'},
+ {w:4,s:'mid',d:5,k:'chrono',seuil:7500,n:'Test 5 km'},
+ {w:8,s:'sun',d:10,k:'chrono',seuil:7380,n:'Test 10 km'},
+ {w:12,s:'sun',d:10,k:'chrono',seuil:7260,n:'Test 10 km'},
+ {w:17,s:'sun',d:15,k:'allure',seuil:7200,n:'Test 15 km à allure objectif'}];
+const tst=i=>{const T=TESTS[i];
+ if(T.k==='allure')return{t:T.n,m:110,k:'test',ti:i,l:[WU,'15 km à {obj}, réguliers : c\'est la répétition générale de ton semi','Regarde ton allure moyenne sur Strava tous les 2-3 km, sans courir après chaque seconde',CD(10)]};
+ return{t:T.n,m:T.d===5?45:85,k:'test',ti:i,l:[WU+(T.d===5?', avec 3 lignes droites à la fin':''),
+  T.d===5?'5 km à l\'allure la plus rapide que tu peux tenir de façon régulière. Départ prudent, et accélère sur le dernier km si tu peux':'10 km à l\'allure la plus rapide que tu peux tenir de façon régulière. Les 2 premiers km un peu en dessous, puis tu t\'installes',
+  CD(10),i===0?'Entre ton temps ci-dessous : c\'est ton point de départ':'Entre ton temps ci-dessous : ta courbe de progression se met à jour']}};
 const W=[
-{ph:'F',mid:fac(30,4),lo:lng(40),
- bm:{t:'Course / marche',m:32,k:'facile',l:['8 × (3 min de course à {facile} + 1 min de marche)']},bl:{t:'Sortie course / marche',m:36,k:'longue',l:['6 × (5 min de course à {facile} + 1 min de marche)']},
- mt:"Fixe ton pourquoi : écris en une phrase pourquoi tu cours ce semi. Relis-la avant chaque sortie."},
-{ph:'F',mid:q('Fartlek',40,['6 × (1 min soutenue à {10k} + 1 min 30 de trot à {trot})'],10),lo:lng(45),
- bm:{t:'Course / marche',m:30,k:'facile',l:['6 × (4 min de course à {facile} + 1 min de marche)']},bl:{t:'Sortie course / marche',m:40,k:'longue',l:['5 × (7 min de course à {facile} + 1 min de marche)']},
- mt:"Parle-toi comme à une amie : remplace « je suis nulle » par « je suis en train d'apprendre »."},
-{ph:'F',mid:q('Petites accélérations',40,['5 × (2 min soutenues à {10k} + 1 min de trot à {trot})'],10),lo:lng(50),
- bm:{t:'Course / marche',m:36,k:'facile',l:['4 × (8 min de course à {facile} + 1 min de marche)']},bl:{t:'Sortie course / marche',m:45,k:'longue',l:['3 × (14 min de course à {facile} + 1 min de marche)']},
- mt:"Respiration 4-6 : quand ça pique, inspire sur 4 temps, expire sur 6 temps, cinq fois de suite."},
-{ph:'F',rec:1,mid:T5,lo:lng(40),
- bm:{t:'Premier 30 min sans marcher',m:30,k:'test',l:['30 min de course continue, très facile, vers {trot}','Si besoin, ralentis plutôt que de marcher']},bl:lng(40),
- mt:"Semaine plus légère = semaine où le corps se construit. Récupérer, c'est aussi s'entraîner."},
+{ph:'F',mid:tst(0),lo:lng(40),mt:"Fixe ton pourquoi : écris en une phrase pourquoi tu cours ce semi. Relis-la avant chaque sortie."},
+{ph:'F',fete:1,mid:fac(30,4),lo:lng(45),note:"Semaine de Noël : pas de cross training (vacances scolaires), et rien de prévu le 24 au soir ni le 25. Le renfo du jeudi 24 se fait le matin. Si tu te couches tard le 24, décale la sortie longue au lundi 28 plutôt que de courir fatiguée.",mt:"Les fêtes ne cassent rien : deux séances tranquilles valent mieux que zéro. Pas de culpabilité sur les repas, la régularité se joue sur des mois, pas sur un soir."},
+{ph:'F',fete:1,mid:q('Fartlek',40,['6 × (1 min soutenue à {10k} + 1 min 30 de trot à {trot})'],10),lo:lng(45),note:"Semaine du Nouvel An : rien de prévu le 31 au soir ni le 1er janvier. Le renfo du jeudi 31 se fait le matin. La sortie longue du dimanche 3 janvier se court après une vraie nuit de sommeil.",mt:"Écris ta résolution de course : « Le 9 mai, je passe sous les 2 h. » Colle-la là où tu la verras chaque jour."},
+{ph:'F',mid:q('Petites accélérations',40,['5 × (2 min soutenues à {10k} + 1 min de trot à {trot})'],10),lo:lng(50),mt:"Parle-toi comme à une amie : remplace « je suis nulle » par « je suis en train d'apprendre »."},
+{ph:'F',rec:1,mid:tst(1),lo:lng(45),mt:"Semaine plus légère = semaine où le corps se construit. Récupérer, c'est aussi s'entraîner."},
 {ph:'D',mid:q('Tempo',45,['3 × (5 min à {10k} + 2 min de trot à {trot})'],9),lo:lng(55),mt:"Découpe : ne pense jamais à toute la séance, seulement au bloc en cours."},
-{ph:'D',mid:q('Fractionné court',45,['8 × (1 min rapide à {5k} + 1 min de trot à {trot})'],14),lo:lng(60),mt:"Avant de dormir, visualise 2 min : toi qui passes la ligne d'arrivée, détendue."},
-{ph:'D',mid:q('Tempo long',50,['2 × (10 min à {10k} + 3 min de trot à {trot})'],9),lo:lng(65),mt:"Choisis un mot-clé (« fluide », « légère ») et répète-le quand la fatigue monte."},
-{ph:'D',rec:1,mid:Object.assign({},T5,{t:'Test 5 km · bilan'}),lo:lng(50),mt:"Compare-toi à toi-même : regarde ton chrono de la semaine 4, pas celui des autres."},
-{ph:'D',mid:q('Fractionné moyen',50,['6 × (3 min à {10k} + 1 min 30 de trot à {trot})'],8),lo:lng(70),mt:"« C'est dur » ne veut pas dire « ça ne va pas ». Observe la sensation, ne la juge pas."},
-{ph:'D',mid:q('Blocs allure semi',55,['3 × (8 min à {semi} + 2 min de trot à {trot})'],10),lo:lng(75),mt:"Écris dès maintenant ce que tu te diras au 15e km quand ce sera difficile."},
-{ph:'S',mid:q('Blocs allure semi',55,['2 × (12 min à {semi} + 3 min de trot à {trot})'],10),lo:lng(80,'Les 20 dernières minutes : passe à {semi}'),mt:"Teste dès maintenant ton petit-déjeuner et ta tenue de course lors des sorties longues."},
-{ph:'S',rec:1,mid:fac(35,4),lo:{t:'Test 10 km à allure semi',m:75,k:'test',l:[WU,'10 km réguliers à {semi} (une course officielle de 10 km fait l\'affaire)','Objectif : des temps au km presque identiques sur Strava',CD(10)]},mt:"Bilan à mi-parcours : note 3 progrès que tu as faits depuis janvier."},
-{ph:'S',mid:q('Blocs allure semi',60,['3 × (10 min à {semi} + 2 min de trot à {trot})'],9),lo:lng(90,'Au milieu de la sortie : 2 × 15 min à {semi}, séparés de 10 min en facile'),mt:"Contrôle ce qui se contrôle : sommeil, alimentation, effort. Laisse la météo et les autres."},
-{ph:'S',mid:q('Fractionné long',60,['5 × (5 min à {10k} + 2 min de trot à {trot})'],10),lo:lng(95),mt:"Crée une ancre : un geste (pouce contre index) associé à ta meilleure sortie. Tu l'utiliseras le jour J."},
-{ph:'S',mid:q('Blocs allure semi',60,['2 × (15 min à {semi} + 3 min de trot à {trot})'],12),lo:lng(105,'Les 30 dernières minutes : passe à {semi}'),mt:"À la fin de cette sortie, dis-toi : « le plus gros du travail est fait »."},
-{ph:'A',mid:q('Rappel allure semi',50,['4 × (6 min à {semi} + 2 min de trot à {trot})'],3),lo:lng(80,'Au milieu de la sortie : 20 min à {semi}'),mt:"Moins d'entraînement, plus d'énergie. Être nerveuse est normal : l'énergie se stocke."},
-{ph:'A',mid:q('Rappel allure semi',40,['3 × (5 min à {semi} + 2 min de trot à {trot})'],4),lo:lng(60,'Au milieu de la sortie : 15 min à {semi}'),mt:"Ton plan de course : km 1-5 prudente, km 5-15 régulière, km 15-21 tout ce qui reste."},
-{ph:'A',race:1,mid:{t:'Footing de veille',m:25,k:'facile',l:['20 min de footing très facile à {facile}',LD(3)]},lo:{t:'LE SEMI-MARATHON',m:0,k:'course',l:['21,1 km. Les 2 premiers km : 10 à 15 s/km plus lentement que {semi}, même si tout le monde te double','Du km 3 au km 15 : {semi}, régulière','Du km 15 à l\'arrivée : tout ce qui reste. Temps visé : {cible}']},mt:"Jour J : un sourire au départ, ton mot-clé au 15e km, ton ancre dans le dernier kilomètre."}
+{ph:'D',mid:q('Fractionné court',45,['8 × (1 min rapide à {5k} + 1 min de trot à {trot})'],14),lo:lng(60),mt:"Avant de dormir, visualise 2 min : toi qui passes la ligne d'arrivée, détendue, le chrono sous les 2 h."},
+{ph:'D',mid:q('Tempo long',50,['2 × (10 min à {10k} + 3 min de trot à {trot})'],9),lo:lng(65),mt:"Respiration 4-6 : quand ça pique, inspire sur 4 temps, expire sur 6 temps, cinq fois de suite."},
+{ph:'D',rec:1,mid:fac(35,4),lo:tst(2),mt:"Compare-toi à toi-même : regarde ta courbe, pas les chronos des autres."},
+{ph:'D',mid:q('Fractionné moyen',50,['6 × (3 min à {10k} + 1 min 30 de trot à {trot})'],8),lo:lng(70),mt:"Choisis un mot-clé (« fluide », « légère ») et répète-le quand la fatigue monte."},
+{ph:'D',mid:q('Blocs allure semi',55,['3 × (8 min à {semi} + 2 min de trot à {trot})'],10),lo:lng(75),mt:"« C'est dur » ne veut pas dire « ça ne va pas ». Observe la sensation, ne la juge pas."},
+{ph:'S',mid:q('Blocs allure objectif',55,['2 × (12 min à {obj} + 3 min de trot à {trot})'],10),lo:lng(80,'Les 20 dernières minutes : passe à {obj}'),mt:"Écris dès maintenant ce que tu te diras au 15e km quand ce sera difficile."},
+{ph:'S',rec:1,mid:fac(35,4),lo:tst(3),mt:"Bilan à mi-parcours : note 3 progrès que tu as faits depuis décembre."},
+{ph:'S',mid:q('Blocs allure objectif',60,['3 × (10 min à {obj} + 2 min de trot à {trot})'],9),lo:lng(90,'Au milieu de la sortie : 2 × 15 min à {obj}, séparés de 10 min en facile'),mt:"Teste dès maintenant ton petit-déjeuner et ta tenue de course lors des sorties longues."},
+{ph:'S',mid:q('Fractionné long',60,['5 × (5 min à {10k} + 2 min de trot à {trot})'],10),lo:lng(95),mt:"Contrôle ce qui se contrôle : sommeil, alimentation, effort. Laisse la météo et les autres."},
+{ph:'S',mid:q('Blocs allure objectif',60,['2 × (15 min à {obj} + 3 min de trot à {trot})'],12),lo:lng(100),mt:"Crée une ancre : un geste (pouce contre index) associé à ta meilleure sortie. Tu l'utiliseras le jour J."},
+{ph:'S',rec:1,mid:fac(35,4),lo:lng(75,'Les 20 dernières minutes : passe à {obj}'),mt:"Semaine plus légère avant le grand test : la forme monte pendant le repos. Garde confiance."},
+{ph:'S',mid:q('Blocs allure objectif',50,['3 × (8 min à {obj} + 2 min de trot à {trot})'],7),lo:tst(4),mt:"Répétition générale : même petit-déjeuner, même tenue, même mot-clé que le 9 mai. Après ce test, le plus gros du travail est fait."},
+{ph:'A',mid:q('Rappel allure objectif',50,['4 × (6 min à {obj} + 2 min de trot à {trot})'],3),lo:lng(80,'Au milieu de la sortie : 20 min à {obj}'),mt:"Moins d'entraînement, plus d'énergie. Être nerveuse est normal : l'énergie se stocke."},
+{ph:'A',mid:q('Rappel allure objectif',40,['3 × (5 min à {obj} + 2 min de trot à {trot})'],4),lo:lng(60,'Au milieu de la sortie : 15 min à {obj}'),mt:"Ton plan de course : km 1-5 prudente, km 5-15 régulière, km 15-21 tout ce qui reste."},
+{ph:'A',race:1,mid:{t:'Footing d\'entretien',m:25,k:'facile',l:['20 min de footing très facile à {facile}',LD(3)]},lo:{t:'LE SEMI-MARATHON',m:0,k:'course',l:['21,1 km. Les 2 premiers km : 5 à 10 s/km plus lentement que {jour}, même si tout le monde te double','Du km 3 au km 15 : {jour}, régulière','Du km 15 à l\'arrivée : tout ce qui reste. Temps visé : {cible}']},mt:"Jour J : un sourire au départ, ton mot-clé au 15e km, ton ancre dans le dernier kilomètre."}
 ];
-const HOL={A:[6,7,14,15],B:[7,8,15,16],C:[5,6,13,14]};
+const BON=[30,30,30,30,25,35,35,35,30,40,40,40,30,40,40,40,30,35,30,25,0];
+const LV=[1,1,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,1,0];
+const pick=(a,L)=>a[L-1];
+const RA=L=>({t:'Renfo A · jambes et gainage',m:30,k:'renfo',l:['Échauffement 5 min : montées de genoux sur place, cercles de chevilles et de hanches, 10 squats légers',`Circuit à faire ${pick(['3','3','4'],L)} fois, 1 min de repos entre les tours :`,
+ '>Squats : '+pick(['12','15','15 en descendant sur 3 secondes'],L),'>Fentes arrière : '+pick(['8','10','12'],L)+' par jambe',
+ '>Pont fessier : '+pick(['15 sur deux pieds','8 par jambe sur un pied','12 par jambe sur un pied'],L),'>Gainage sur les avant-bras : '+pick(['30 s','45 s','1 min'],L),
+ '>Gainage latéral : '+pick(['20 s','30 s','40 s'],L)+' par côté','>Mollets, montées sur pointes au bord d\'une marche : '+pick(['15','20','12 sur une seule jambe'],L),
+ 'Fin : 5 min d\'étirements doux (mollets, cuisses, fessiers)']});
+const RB=L=>({t:'Renfo B · stabilité et foulée',m:30,k:'renfo',l:['Échauffement 5 min : marche sur place, talons-fesses, cercles de bras',`Circuit à faire ${pick(['3','3','4'],L)} fois, 1 min de repos entre les tours :`,
+ '>Équilibre sur un pied : 30 s par pied'+pick(['',', sur un coussin',', yeux fermés'],L),'>Montées sur une marche ou une chaise solide : '+pick(['10','12','15'],L)+' par jambe',
+ '>Superman (sur le ventre, bras et jambes décollés 2 s) : '+pick(['10','12','15'],L),'>Dead bug (sur le dos, bras et jambe opposés s\'allongent sans creuser le dos) : '+pick(['10','12','16'],L),
+ '>Chaise contre le mur : '+pick(['30 s','45 s','1 min'],L),'>Montées de genoux rapides sur place : '+pick(['20 s','30 s','30 s'],L),'Fin : 5 min d\'étirements doux']});
+const HOL={A:[1,2,9,10,17,18],B:[1,2,10,11,18,19],C:[1,2,8,9,16,17]};
 const $=id=>document.getElementById(id);
 const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fd=(d,o)=>d.toLocaleDateString('fr-FR',o);
-const curW=()=>Math.max(0,Math.min(17,Math.floor((day0()-START)/864e5/7)));
+const curW=()=>Math.max(0,Math.min(20,Math.floor((day0()-START)/864e5/7)));
 let sel=curW();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const parseT=s=>{const p=String(s).trim().split(/[:'’hm ]+/).filter(Boolean).map(Number);if(!p.length||p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
-const mmss=s=>{s=Math.round(s/5)*5;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+' h '+String(m).padStart(2,'0')};
+const parseT=s=>{const p=String(s||'').trim().split(/[:'’hm ]+/).filter(Boolean).map(Number);if(!p.length||p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
+const mmss=(s,r=5)=>{s=Math.round(s/r)*r;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const rg=(a,b)=>`${mmss(a)}–${mmss(b)} /km`;
-/* Modèle d'allures : chrono 5 km si saisi, sinon allure habituelle */
-function model(){const t=parseT(st.t5);
- if(t>=900&&t<=3600){const p5=t/5,t10=t*Math.pow(2,1.06),th=t*Math.pow(21.0975/5,1.06),ps=th/21.0975;
-  return{src:'chrono',facile:[p5*1.22,p5*1.32],trot:[p5*1.4,p5*1.5],semi:[ps-5,ps+5],k10:[t10/10-5,t10/10+5],k5:[p5-5,p5+5],ld:[p5*.88,p5*.93],th}}
- const P=parseT(st.hab)||360;const p=P>=180&&P<=600?P:360;
- return{src:'hab',facile:[p+30,p+60],trot:[p+75,p+105],semi:[p-5,p+5],k10:[p-25,p-15],k5:[p-45,p-35],ld:[p-80,p-60],th:p*21.0975}}
-function fill(s,M){return s.replace(/\{(\w+)\}/g,(_,k)=>{const v=k==='cible'?null:M[k==='10k'?'k10':k==='5k'?'k5':k];
- if(k==='cible')return `<b>${hms(M.th)}</b>`;return v?`<b class="pc">${rg(v[0],v[1])}</b>`:''})}
-
-function sess(i){const W0=W[i],deb=st.lvl==='deb'&&i<4;const out=[];const mon=addD(START,i*7);
- out.push({id:'mid',d:addD(mon,+st.mid),...(deb&&W0.bm?W0.bm:W0.mid)});
+/* Prédiction semi à partir d'un test */
+const tsec=i=>{const t=parseT(st.tests[i]);const d=TESTS[i].d;return t>=d*150&&t<=d*600?t:0};
+const pred=i=>{const t=tsec(i);if(!t)return 0;const T=TESTS[i];return T.k==='allure'?t/15*HM*1.01:t*Math.pow(HM/T.d,1.06)};
+const lastPred=()=>{for(let i=TESTS.length-1;i>=0;i--){const p=pred(i);if(p)return{p,i}}return null};
+function model(){const L=lastPred();let M;
+ if(L){const th=L.p,p5=th/Math.pow(HM/5,1.06)/5,ps=th/HM,p10=th/Math.pow(HM/10,1.06)/10;
+  M={src:L.i,facile:[p5*1.22,p5*1.32],trot:[p5*1.35,p5*1.45],semi:[ps-5,ps+5],k10:[p10-5,p10+5],k5:[p5-5,p5+5],ld:[p5*.88,p5*.93],th}}
+ else{const P=parseT(st.hab);const p=P>=180&&P<=600?P:360;
+  M={src:-1,facile:[p+30,p+60],trot:[p+75,p+105],semi:[p-5,p+5],k10:[p-25,p-15],k5:[p-45,p-35],ld:[p-80,p-60],th:p*HM}}
+ M.obj=[335,345];
+ const late=L&&L.i>=3&&L.p>GOAL+90;
+ M.jour=late?[L.p/HM-3,L.p/HM+3]:[338,342];M.cible=late?hms(L.p):'moins de 2 h (1:59:xx)';return M}
+function fill(s,M){return s.replace(/\{(\w+)\}/g,(_,k)=>{if(k==='cible')return `<b>${M.cible}</b>`;const v=M[{'10k':'k10','5k':'k5'}[k]||k];return v?`<b class="pc">${rg(v[0],v[1])}</b>`:''})}
+function sess(i){const W0=W[i];const out=[];const mon=addD(START,i*7);const L=LV[i];
  const hol=HOL[st.zone].includes(i);const cx=st.cx[i]!==undefined?st.cx[i]:!hol;
- if(W0.race)out.push({id:'thu',d:addD(mon,3),t:'Repos',k:'repos',m:0,l:['Pas de cross training cette semaine : tes jambes doivent être fraîches dimanche.']});
- else out.push({id:'thu',d:addD(mon,3),t:cx?'Cross training':'Pas de cours (vacances)',k:'cross',m:cx?60:20,cx:1,on:cx,l:cx?['Ta séance habituelle. Si les jambes sont lourdes, allège les sauts.']:['Option : 20 min de renfo maison (gainage, squats, fentes, pont fessier).']});
- out.push({id:'sun',d:addD(mon,6),...(deb&&W0.bl?W0.bl:W0.lo)});return out}
-
-function counts(){let n=0;for(const k in st.log)if(st.log[k].d&&!k.endsWith('thu'))n++;return n}
+ if(L)out.push({id:'ra',d:addD(mon,0),...RA(L),tag:'conseillé'});
+ out.push({id:'mid',d:addD(mon,+st.mid),...W0.mid,tag:'au programme'});
+ if(W0.race)out.push({id:'thu',d:addD(mon,3),t:'Repos',k:'repos',m:0,l:['Pas de cross training ni de renfo cette semaine : tes jambes doivent être fraîches dimanche.']});
+ else if(W0.fete)out.push({id:'thu',d:addD(mon,3),...RB(L),tag:'conseillé',l:['À faire le matin, avant le réveillon',...RB(L).l]});
+ else if(cx)out.push({id:'thu',d:addD(mon,3),t:'Cross training',k:'cross',m:60,cx:1,on:1,tag:'habituel',l:['Ta séance habituelle. Si les jambes sont lourdes, allège les sauts.']});
+ else out.push({id:'thu',d:addD(mon,3),...RA(L||1),t:'Renfo A · remplace le cross training',tag:'conseillé',cx:1,on:0});
+ if(L&&i<19&&!W0.fete)out.push({id:'rb',d:addD(mon,4),...RB(L),tag:'conseillé'});
+ if(BON[i])out.push({id:'bon',bonus:1,t:'Sortie bonus',m:BON[i],k:'bonus',tag:'facultative',l:[`${BON[i]} min de footing facile à {facile}, tout le long`,W0.fete?'Pendant les fêtes : le lundi ou le mercredi matin, jamais le lendemain d\'un réveillon':'Le jour qui t\'arrange : lundi ou vendredi, c\'est l\'idéal. Jamais la veille de la sortie longue','Fatiguée, jambes lourdes ? Tu ne la fais pas : elle est en plus']});
+ out.push({id:'sun',d:addD(mon,6),...W0.lo,tag:'au programme'});return out}
+const isRun=k=>/-(mid|sun)$/.test(k);
 function header(){const d=Math.round((RACE-day0())/864e5);$('jx').textContent=d>0?'J-'+d:d===0?'Jour J':'Fini !';
- const s=Math.round((START-day0())/864e5);$('jtxt').textContent=s>0?`dimanche 9 mai 2027 · le plan démarre dans ${s} jour${s>1?'s':''}`:'dimanche 9 mai 2027';
- const n=counts();$('prog').textContent=`${n} sortie${n>1?'s':''} faite${n>1?'s':''} sur 36`;$('progbar').style.width=(n/36*100)+'%'}
+ const s=Math.round((START-day0())/864e5);$('jtxt').textContent='dimanche 9 mai 2027 · allure visée 5:41 /km'+(s>0?` · début dans ${s} jour${s>1?'s':''}`:'');
+ let n=0,b=0,r=0;for(const k in st.log){if(!st.log[k].d)continue;if(isRun(k))n++;else if(k.endsWith('-bon'))b++;else if(/-(ra|rb)$/.test(k)||(k.endsWith('-thu')&&st.log[k].renfo))r++}
+ $('prog').textContent=`${n} sortie${n>1?'s':''} du plan faite${n>1?'s':''} sur ${W.length*2}`;$('progbar').style.width=(n/(W.length*2)*100)+'%';
+ $('prog2').textContent=`+ ${b} sortie${b>1?'s':''} bonus · ${r} séance${r>1?'s':''} de renfo`}
 function strip(){const c=curW(),started=day0()>=START;
- $('strip').innerHTML=W.map((w,i)=>{const done=['mid','sun'].every(k=>st.log[i+'-'+k]?.d);
-  return `<button class="chip${i===sel?' sel':''}${started&&i===c?' cur':''}${done?' done':''}" data-w="${i}" aria-label="Semaine ${i+1}">S${i+1}<small>${fd(addD(START,i*7),{day:'numeric',month:'short'}).replace('.','')}</small></button>`}).join('');
+ $('strip').innerHTML=W.map((w,i)=>{const done=['mid','sun'].every(k=>st.log[i+'-'+k]?.d);const t=TESTS.some(T=>T.w===i);
+  return `<button class="chip${i===sel?' sel':''}${started&&i===c?' cur':''}${done?' done':''}${t?' tst':''}" data-w="${i}" aria-label="Semaine ${i+1}${t?', test':''}">S${i+1}<small>${fd(addD(START,i*7),{day:'numeric',month:'short'}).replace('.','')}</small></button>`}).join('');
  const S=$('strip'),el=S.querySelector('.sel');if(el)S.scrollLeft=el.offsetLeft-S.offsetLeft-S.clientWidth/2+el.offsetWidth/2}
-function alertMsg(){const runs=[];for(let i=0;i<18;i++)for(const k of ['mid','sun']){const l=st.log[i+'-'+k];if(l&&l.d)runs.push(l)}
+function alertMsg(){const runs=[];for(let i=0;i<W.length;i++)for(const k of ['mid','bon','sun']){const l=st.log[i+'-'+k];if(l&&l.d)runs.push(l)}
  if(runs.length&&runs[runs.length-1].pain)return "Tu as signalé une douleur à ta dernière sortie. Si elle est toujours là ou qu'elle modifie ta foulée : repos, et avis d'un médecin ou d'un kiné avant de reprendre.";
- const last=runs.slice(-2);if(last.length===2&&last.every(l=>l.r>=4))return "Deux sorties « très dures » d'affilée : cette semaine, raccourcis la sortie longue de 10 à 15 min et cours-la entièrement en facile. Le plan reprend normalement ensuite.";
+ const last=runs.slice(-2);if(last.length===2&&last.every(l=>l.r>=4))return "Deux sorties « très dures » d'affilée : cette semaine, saute la sortie bonus, raccourcis la sortie longue de 10 à 15 min et cours-la entièrement en facile.";
  return ''}
+function verdict(i){const p=pred(i);if(!p)return '';const T=TESTS[i];
+ if(T.seuil===null)return `<span class="note">Point de départ. Temps estimé sur semi aujourd'hui : ${hms(p)}.</span>`;
+ if(p<=T.seuil)return `<span class="ok">✓ Dans les temps pour passer sous les 2 h.</span>`;
+ if(p<=T.seuil+180)return `<span class="mid">Jouable : continue comme ça, le prochain test dira.</span>`;
+ return `<span class="ko">Objectif réaliste aujourd'hui : ${hms(p)}. On garde le cap, l'allure du jour J s'ajustera.</span>`}
+const seuilTxt=T=>T.seuil===null?'—':hms(T.k==='allure'?341.3*15:T.seuil/Math.pow(HM/T.d,1.06));
+function list(l,M){let h='',open=false;l.forEach((x,j)=>{if(x[0]==='>'){if(!open){h=h.replace(/<\/li>$/,'');h+='<ul class="subl">';open=true}h+=`<li class="sub">${fill(x.slice(1),M)}</li>`}else{if(open){h+='</ul></li>';open=false}h+=`<li>${fill(x,M)}</li>`}});if(open)h+='</ul></li>';return h}
 function render(){const M=model();const ss=sess(sel);const w=W[sel];const mon=addD(START,sel*7);const R=['Facile','Ok','Dur','Très dur'];
- $('week').innerHTML=`<span class="ph">${PH[w.ph]}${w.rec?' · semaine allégée':''}${w.race?' · semaine de course':''}</span>
+ $('week').innerHTML=`<span class="ph">${PH[w.ph]}${w.rec?' · semaine allégée':''}${w.race?' · semaine de course':''}${w.fete?' · fêtes':''}</span>
  <h2>Semaine ${sel+1}</h2><div class="dates">du ${fd(mon,{weekday:'long',day:'numeric',month:'long'})} au ${fd(addD(mon,6),{weekday:'long',day:'numeric',month:'long'})}</div>
  <div class="alert" id="alert"></div>
+ ${w.note?`<div class="alert" style="display:block">${w.note}</div>`:''}
  <div class="mental"><b>Le mental de la semaine</b>${w.mt}</div>
- ${ss.map(s=>{const key=sel+'-'+s.id,L=st.log[key]||{};const run=s.id!=='thu';
-  const km=s.k==='longue'&&s.m?`<span class="dur"> · environ ${Math.round(s.m*60/((M.facile[0]+M.facile[1])/2))} km</span>`:'';
-  return `<article class="s k-${s.k}"><div class="day"><small>${fd(s.d,{weekday:'short'}).replace('.','')}</small>${s.d.getDate()}</div>
-  <h3>${s.t} ${s.m?`<span class="dur">· ${s.m} min</span>`:''}${km}</h3>
-  <div><ol>${s.l.map(x=>`<li>${fill(x,M)}</li>`).join('')}</ol></div>
-  <div class="ctl">${s.k==='repos'?'':`<button class="chk" data-k="${key}" aria-pressed="${!!L.d}">${L.d?'✓ Fait':'Marquer comme fait'}</button>`}
-   ${run&&L.d&&s.k!=='course'?R.map((r,j)=>`<button class="r" data-k="${key}" data-r="${j+1}" aria-pressed="${L.r===j+1}">${r}</button>`).join('')+`<button class="pain" data-k="${key}" aria-pressed="${!!L.pain}">J'ai eu mal</button>`:''}
+ <div class="key"><span><span class="tag t-p">au programme</span>indispensable pour l'objectif</span><span><span class="tag t-c">conseillé</span>fortement recommandé, à faire si possible</span><span><span class="tag t-f">facultative</span>en plus, seulement si tu te sens bien</span></div>
+ ${ss.map(s=>{const key=sel+'-'+s.id,L=st.log[key]||{};const run=['mid','sun','bon'].includes(s.id)&&s.k!=='course';
+  const km=(s.k==='longue'||s.k==='bonus')&&s.m?`<span class="dur"> · environ ${Math.round(s.m*60/((M.facile[0]+M.facile[1])/2))} km</span>`:'';
+  const day=s.d?`<small>${fd(s.d,{weekday:'short'}).replace('.','')}</small>${s.d.getDate()}`:`<small>bonus</small>au choix`;
+  const T=s.ti!==undefined?TESTS[s.ti]:null;
+  const tin=T?`<div class="tin"><label>Mon temps sur ${T.d} km (h:min:s ou min:s)<input data-test="${s.ti}" inputmode="numeric" placeholder="${T.d===5?'ex. 28:30':T.d===10?'ex. 58:00':'ex. 1:27:00'}" value="${esc(st.tests[s.ti]||'')}"></label>
+   <div class="res">${tsec(s.ti)?`Vitesse moyenne : <b>${mmss(tsec(s.ti)/T.d,1)} /km</b> · ${verdict(s.ti)}`:(T.seuil?`<span class="note">Repère pour viser moins de 2 h : ${seuilTxt(T)} ou mieux.</span>`:'')}</div></div>`:'';
+  return `<article class="s k-${s.k}"><div class="day">${day}</div>
+  <h3>${s.t} ${s.m?`<span class="dur">· ${s.m} min</span>`:''}${km}${s.tag?`<span class="tag ${{'au programme':'t-p','conseillé':'t-c','facultative':'t-f'}[s.tag]||''}">${s.tag}</span>`:''}</h3>
+  <div><ol>${list(s.l,M)}</ol></div>${tin}
+  <div class="ctl">${s.k==='repos'?'':`<button class="chk" data-k="${key}"${s.k==='renfo'?' data-renfo="1"':''} aria-pressed="${!!L.d}">${L.d?'✓ Fait':'Marquer comme fait'}</button>`}
+   ${run&&L.d?R.map((r,j)=>`<button class="r" data-k="${key}" data-r="${j+1}" aria-pressed="${L.r===j+1}">${r}</button>`).join('')+`<button class="pain" data-k="${key}" aria-pressed="${!!L.pain}">J'ai eu mal</button>`:''}
    ${s.cx?`<button class="tog" data-cx="${sel}">${s.on?'Pas de cours cette semaine':'J\'ai cours cette semaine'}</button>`:''}</div></article>`}).join('')}`;
  const a=alertMsg();if(a){$('alert').textContent=a;$('alert').style.display='block'}
  strip();header()}
+function testTable(){
+ $('ttab').innerHTML='<thead><tr><th>Test</th><th>Mon temps</th><th class="r">Vitesse moy.</th><th class="r">Semi estimé</th><th>Repère &lt; 2 h</th></tr></thead><tbody>'+TESTS.map((T,i)=>{const t=tsec(i),p=pred(i);
+  return `<tr><td><b>S${T.w+1}</b> · ${T.n}</td><td><input data-test="${i}" inputmode="numeric" style="width:110px" placeholder="—" value="${esc(st.tests[i]||'')}"></td><td class="r">${t?mmss(t/T.d,1)+' /km':''}</td><td class="r">${p?hms(p):''}</td><td>${t&&T.seuil!==null?verdict(i):`<span class="note">${seuilTxt(T)}</span>`}</td></tr>`}).join('')+'</tbody>'}
+/* Courbe */
+const svg=$('chart'),tip=$('tip');
+function draw(){const W0=svg.clientWidth,H0=svg.clientHeight;if(!W0)return;const nar=W0<520;
+ const pts=TESTS.map((T,i)=>{const t=tsec(i);return t?{i,a:t/T.d,b:pred(i)/HM,T}:null}).filter(Boolean);
+ const vals=[341,...pts.flatMap(p=>[p.a,p.b])];let lo=Math.min(...vals)-12,hi=Math.max(...vals)+12;if(hi-lo<50){const m=(hi+lo)/2;lo=m-25;hi=m+25}
+ const pl=nar?40:48,pr=16,pt=18,pb=34,w=W0-pl-pr,h=H0-pt-pb;
+ const X=i=>pl+w*(i+.5)/TESTS.length,Y=v=>pt+h*(v-lo)/(hi-lo);
+ const step=(hi-lo)>90?30:15;let g='';
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${mmss(v,1)}</text>`;
+ g+=TESTS.map((T,i)=>`<text x="${X(i)}" y="${H0-12}" text-anchor="middle" font-size="12" fill="var(--mut)">S${T.w+1}${nar?'':' · '+T.d+' km'}</text>`).join('');
+ g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(341)}" y2="${Y(341)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W0-pr}" y="${Y(341)-6}" text-anchor="end" font-size="12" fill="var(--ink)">moins de 2 h</text>`;
+ if(pts.length>1)g+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>X(p.i)+','+Y(p.b)).join(' ')}"/>`;
+ g+=pts.map(p=>`<circle cx="${X(p.i)}" cy="${Y(p.b)}" r="4" fill="var(--s2)" stroke="var(--card)" stroke-width="2"/>`).join('');
+ if(pts.length>1)g+=`<polyline fill="none" stroke="var(--s1)" stroke-width="1.5" stroke-opacity=".45" points="${pts.map(p=>X(p.i)+','+Y(p.a)).join(' ')}"/>`;
+ g+=pts.map(p=>`<circle cx="${X(p.i)}" cy="${Y(p.a)}" r="5.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>`).join('');
+ const lp=pts[pts.length-1];if(lp&&!nar)g+=`<text x="${X(lp.i)+10}" y="${Y(lp.a)+4}" font-size="12" font-weight="600" fill="var(--ink)">${mmss(lp.a,1)}</text>`;
+ g+=pts.map(p=>`<rect class="hit" data-i="${p.i}" x="${X(p.i)-w/TESTS.length/2}" y="${pt}" width="${w/TESTS.length}" height="${h}" fill="transparent"/>`).join('');
+ if(!pts.length)g+=`<text x="${W0/2}" y="${pt+h/2-20}" text-anchor="middle" font-size="14" fill="var(--mut)">Entre le temps de ton repère 5 km (semaine 1)</text>`;
+ svg.innerHTML=g}
+svg.addEventListener('pointermove',e=>{const r=e.target.closest('.hit');if(!r){tip.style.display='none';return}const i=+r.dataset.i,T=TESTS[i],t=tsec(i);
+ tip.innerHTML=`S${T.w+1} · ${T.d} km en ${hms(t)}<br>Moyenne ${mmss(t/T.d,1)} /km<br>Semi estimé ${hms(pred(i))}`;tip.style.display='block';
+ const fr=$('fig').getBoundingClientRect();let x=e.clientX-fr.left+12;if(x+180>fr.width)x-=200;tip.style.left=Math.max(0,x)+'px';tip.style.top=(e.clientY-fr.top-10)+'px'});
+svg.addEventListener('pointerleave',()=>tip.style.display='none');
+const ro=new ResizeObserver(draw);ro.observe(svg);
 function pacesTable(){const M=model();
  const rows=[['Trot','{trot}',"Course très lente, presque de la marche rapide. Sert à récupérer entre deux efforts.","Tu pourrais chanter."],
- ['Footing facile','{facile}',"L'allure de base : 80 % de tes minutes de course. Elle construit l'endurance sans fatiguer.","Tu parles en phrases complètes. Respiration calme, par le nez par moments."],
- ['Allure semi','{semi}',"L'allure que tu tiendras le 9 mai sur 21 km.","Confortablement soutenu : tu peux dire une courte phrase, pas raconter ta journée."],
- ['Allure 10 km (tempo)','{10k}',"Plus rapide que l'allure semi. Elle repousse ta limite d'essoufflement.","2 ou 3 mots seulement. Ça demande de la concentration, sans être à bout."],
+ ['Footing facile','{facile}',"L'allure de base : l'essentiel de tes minutes de course. Elle construit l'endurance sans fatiguer.","Tu parles en phrases complètes, respiration calme."],
+ ['Allure semi actuelle','{semi}',"Ce que tu pourrais tenir sur 21 km aujourd'hui. Sert jusqu'à la semaine 11.","Tu peux dire une courte phrase, pas raconter ta journée."],
+ ['Allure objectif','{obj}',"L'allure du moins de 2 h. À partir de la semaine 12, tes blocs se font à cette allure.","Soutenu mais contrôlé. Au début elle te paraîtra rapide : c'est normal."],
+ ['Allure 10 km (tempo)','{10k}',"Plus rapide que l'allure semi. Elle repousse ta limite d'essoufflement.","2 ou 3 mots seulement. Concentrée, sans être à bout."],
  ['Rapide (allure 5 km)','{5k}',"Blocs courts de 1 min. Ils donnent de la vitesse et de la foulée.","Un ou deux mots. Dur, mais tu pourrais tenir quelques minutes de plus."],
  ['Fin de ligne droite','{ld}',"Vitesse atteinte à la fin d'une accélération de 100 m. Elle travaille la foulée, sans fatigue.","Rapide et relâchée : épaules basses, mains souples."]];
- $('paces').innerHTML=rows.map(r=>`<tr><td><b>${r[0]}</b><br><span class="note">${r[2]}<br>Sensation : ${r[3]}</span></td><td>${fill(r[1],M)}</td></tr>`).join('');
- $('src').textContent=M.src==='chrono'?`Calculé à partir de ton chrono sur 5 km. Temps estimé sur semi : ${hms(M.th)}.`:`Estimé à partir de ton allure habituelle (${mmss(parseT(st.hab)||360)} /km). Le test 5 km de la semaine 4 rendra ces allures plus justes : entre ton chrono dès que tu l'as.`}
+ $('paces').innerHTML=rows.map(r=>`<tr><td><b>${r[0]}</b><br><span class="note">${r[2]}<br>Sensation : ${r[3]}</span></td><td class="r">${fill(r[1],M)}</td></tr>`).join('');
+ $('src').textContent=M.src>=0?`Calculé à partir de ton dernier test (semaine ${TESTS[M.src].w+1}). Tes allures se mettent à jour à chaque nouveau test.`:`Estimé à partir de ton allure habituelle (${mmss(parseT(st.hab)||360)} /km). Dès que tu entres le temps de ton repère 5 km (semaine 1), toutes tes allures se calent dessus.`}
+function planTable(){$('plan').innerHTML='<thead><tr><th>Sem.</th><th>Bloc</th><th>Sortie de semaine</th><th>Sortie du dimanche</th><th>Bonus</th></tr></thead><tbody>'+W.map((w,i)=>`<tr data-w="${i}" style="cursor:pointer"><td><b>S${i+1}</b> · ${fd(addD(START,i*7),{day:'numeric',month:'short'})}</td><td>${PH[w.ph]}${w.rec?' (allégée)':''}</td><td>${w.mid.t}${w.mid.m?' · '+w.mid.m+' min':''}</td><td>${w.lo.k==='test'?'<b>'+w.lo.t+'</b>':w.lo.t}${w.lo.m?' · '+w.lo.m+' min':''}</td><td>${BON[i]?BON[i]+' min':'—'}</td></tr>`).join('')+'</tbody>'}
 function midNote(){$('midnote').textContent=st.mid==2?"Mercredi puis cross training le jeudi : deux jours d'effort de suite. Garde le cross training plus léger les semaines de fractionné.":"Mardi laisse un jour de repos avant le cross training du jeudi."}
+function all(){pacesTable();testTable();render();draw()}
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){sel=+b.dataset.w;render()}});
-$('prev').onclick=()=>{if(sel>0){sel--;render()}};$('next').onclick=()=>{if(sel<17){sel++;render()}};
+$('plan').addEventListener('click',e=>{const r=e.target.closest('[data-w]');if(r){sel=+r.dataset.w;render();$('week').scrollIntoView({behavior:'smooth'})}});
+$('prev').onclick=()=>{if(sel>0){sel--;render()}};$('next').onclick=()=>{if(sel<W.length-1){sel++;render()}};
 $('gotoday').onclick=()=>{sel=curW();render()};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.cx!==undefined){const i=+b.dataset.cx,hol=HOL[st.zone].includes(i),cur=st.cx[i]!==undefined?st.cx[i]:!hol;st.cx[i]=!cur}
  else{const k=b.dataset.k,L=st.log[k]||(st.log[k]={});
-  if(b.classList.contains('chk')){L.d=!L.d;if(L.d)L.at=Date.now()}
+  if(b.classList.contains('chk')){L.d=!L.d;if(b.dataset.renfo)L.renfo=1;else delete L.renfo;if(L.d)L.at=Date.now()}
   else if(b.classList.contains('r'))L.r=+b.dataset.r;
   else if(b.classList.contains('pain'))L.pain=!L.pain}
  save();render()});
-$('mid').value=st.mid;$('lvl').value=st.lvl;$('zone').value=st.zone;$('t5').value=st.t5;$('hab').value=st.hab;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.test!==undefined){st.tests[t.dataset.test]=t.value.trim();save();all()}});
+$('mid').value=st.mid;$('zone').value=st.zone;$('hab').value=st.hab;
 $('mid').onchange=e=>{st.mid=+e.target.value;save();midNote();render()};
-$('lvl').onchange=e=>{st.lvl=e.target.value;save();render()};
 $('zone').onchange=e=>{st.zone=e.target.value;st.cx={};save();render()};
-$('t5').oninput=e=>{st.t5=e.target.value;save();pacesTable();render()};
 $('hab').oninput=e=>{st.hab=e.target.value;save();pacesTable();render()};
-midNote();pacesTable();render();
+midNote();planTable();all();
 }
 </script>
 <script>
