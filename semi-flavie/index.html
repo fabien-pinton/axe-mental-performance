@@ -46,6 +46,11 @@ button,select,input{font:inherit;color:inherit}
 .bar{height:10px;background:#eee8e1;border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .4s}
 .bib .full{grid-column:1/-1}
+.why{margin-top:22px;border-left:3px solid var(--gold);padding:4px 0 4px 14px}
+.why b{display:block;font:600 13px Inter;color:var(--gold2);letter-spacing:.06em}
+.why q{display:block;font-size:19px;line-height:1.4;color:#FDFAF5;font-style:italic;quotes:'« ' ' »'}
+.why button{margin-top:8px;min-height:40px;background:transparent;border:1px solid rgba(212,180,94,.6);color:var(--gold2);border-radius:10px;padding:0 14px;cursor:pointer;font-size:14px}
+.mental textarea{display:block;width:100%;margin-top:10px;font:16px/1.45 Inter;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
 @media(max-width:480px){.bib{grid-template-columns:1fr}}
 </style>
 <header class="hero">
@@ -57,6 +62,7 @@ button,select,input{font:inherit;color:inherit}
       <div><div class="race">Semi · 21,1 km · moins de 2 h</div><div class="lab" id="jtxt">dimanche 9 mai 2027 · allure visée 5:41 /km</div></div>
       <div class="full"><div class="lab" id="prog"></div><div class="bar"><i id="progbar" style="width:0"></i></div><div class="lab" id="prog2" style="margin-top:6px"></div></div>
     </div>
+    <div class="why" id="why"></div>
   </div>
 </header>
 
@@ -221,11 +227,11 @@ const TESTS=[
  {w:17,s:'sun',d:15,k:'allure',seuil:7200,n:'Test 15 km à allure objectif'}];
 const tst=i=>{const T=TESTS[i];
  if(T.k==='allure')return{t:T.n,m:110,k:'test',ti:i,l:[WU,'15 km à {obj}, réguliers : c\'est la répétition générale de ton semi','Regarde ton allure moyenne sur Strava tous les 2-3 km, sans courir après chaque seconde',CD(10)]};
- return{t:T.n,m:T.d===5?45:85,k:'test',ti:i,l:[WU+(T.d===5?', avec 3 lignes droites à la fin':''),
+ return{t:T.n,m:T.d===5?45:85,k:'test',ti:i,l:[WU,
   T.d===5?'5 km à l\'allure la plus rapide que tu peux tenir de façon régulière. Départ prudent, et accélère sur le dernier km si tu peux':'10 km à l\'allure la plus rapide que tu peux tenir de façon régulière. Les 2 premiers km un peu en dessous, puis tu t\'installes',
   CD(10),i===0?'Entre ton temps ci-dessous : c\'est ton point de départ':'Entre ton temps ci-dessous : ta courbe de progression se met à jour']}};
 const W=[
-{ph:'F',mid:tst(0),lo:lng(40),mt:"Fixe ton pourquoi : écris en une phrase pourquoi tu cours ce semi. Relis-la avant chaque sortie."},
+{ph:'F',mid:tst(0),lo:lng(40),why:1,mt:"Fixe ton pourquoi : écris en une phrase pourquoi tu cours ce semi. Il s'affichera en haut de ton appli à chaque ouverture. Relis-le avant chaque sortie."},
 {ph:'F',fete:1,mid:fac(30,4),lo:lng(45),note:"Semaine de Noël : pas de cross training (vacances scolaires), et rien de prévu le 24 au soir ni le 25. Le renfo du jeudi 24 se fait le matin. Si tu te couches tard le 24, décale la sortie longue au lundi 28 plutôt que de courir fatiguée.",mt:"Les fêtes ne cassent rien : deux séances tranquilles valent mieux que zéro. Pas de culpabilité sur les repas, la régularité se joue sur des mois, pas sur un soir."},
 {ph:'F',fete:1,mid:q('Fartlek',40,['6 × (1 min soutenue à {10k} + 1 min 30 de trot à {trot})'],10),lo:lng(45),note:"Semaine du Nouvel An : rien de prévu le 31 au soir ni le 1er janvier. Le renfo du jeudi 31 se fait le matin. La sortie longue du dimanche 3 janvier se court après une vraie nuit de sommeil.",mt:"Écris ta résolution de course : « Le 9 mai, je passe sous les 2 h. » Colle-la là où tu la verras chaque jour."},
 {ph:'F',mid:q('Petites accélérations',40,['5 × (2 min soutenues à {10k} + 1 min de trot à {trot})'],10),lo:lng(50),mt:"Parle-toi comme à une amie : remplace « je suis nulle » par « je suis en train d'apprendre »."},
@@ -296,6 +302,7 @@ function sess(i){const W0=W[i];const out=[];const mon=addD(START,i*7);const L=LV
  if(BON[i])out.push({id:'bon',bonus:1,t:'Sortie bonus',m:BON[i],k:'bonus',tag:'facultatif',l:[`${BON[i]} min de footing facile à {facile}, tout le long`,W0.fete?'Pendant les fêtes : le lundi ou le mercredi matin, jamais le lendemain d\'un réveillon':'Le jour qui t\'arrange : lundi ou vendredi, c\'est l\'idéal. Jamais la veille de la sortie longue','Fatiguée, jambes lourdes ? Tu ne la fais pas : elle est en plus']});
  out.push({id:'sun',d:addD(mon,6),...W0.lo,tag:'au programme'});return out}
 const isRun=k=>/-(mid|sun)$/.test(k);
+function whyShow(){const e=$('why');if(st.why&&st.why.trim()){e.innerHTML='<b>MON POURQUOI</b><q></q><button id="whyed">Modifier</button>';e.querySelector('q').textContent=st.why.trim()}else{e.innerHTML='<b>MON POURQUOI</b><button id="whyed">Écrire mon pourquoi</button>'}}
 function header(){const d=Math.round((RACE-day0())/864e5);$('jx').textContent=d>0?'J-'+d:d===0?'Jour J':'Fini !';
  const s=Math.round((START-day0())/864e5);$('jtxt').textContent='dimanche 9 mai 2027 · allure visée 5:41 /km'+(s>0?` · début dans ${s} jour${s>1?'s':''}`:'');
  let n=0,b=0,r=0;for(const k in st.log){if(!st.log[k].d)continue;if(isRun(k))n++;else if(k.endsWith('-bon'))b++;else if(/-(ra|rb)$/.test(k)||(k.endsWith('-thu')&&st.log[k].renfo))r++}
@@ -322,7 +329,7 @@ function render(){const M=model();const ss=sess(sel);const w=W[sel];const mon=ad
  <h2>Semaine ${sel+1}</h2><div class="dates">du ${fd(mon,{weekday:'long',day:'numeric',month:'long'})} au ${fd(addD(mon,6),{weekday:'long',day:'numeric',month:'long'})}</div>
  <div class="alert" id="alert"></div>
  ${w.note?`<div class="alert" style="display:block">${w.note}</div>`:''}
- <div class="mental"><b>Le mental de la semaine</b>${w.mt}</div>
+ <div class="mental"><b>Le mental de la semaine</b>${w.mt}${w.why?`<textarea id="whyin" rows="3" maxlength="200" placeholder="Je cours ce semi parce que…">${esc(st.why||'')}</textarea><div class="note" id="whyok">${st.why?'✓ Enregistré, il est affiché en haut de ton appli.':''}</div>`:''}</div>
  ${ss.map(s=>{const key=sel+'-'+s.id,L=st.log[key]||{};const run=['mid','sun','bon'].includes(s.id)&&s.k!=='course';
   const km=(s.k==='longue'||s.k==='bonus')&&s.m?`<span class="dur"> · environ ${Math.round(s.m*60/((M.facile[0]+M.facile[1])/2))} km</span>`:'';
   const day=s.d?`<small>${fd(s.d,{weekday:'short'}).replace('.','')}</small>${s.d.getDate()}`:`<small>bonus</small>au choix`;
@@ -391,7 +398,9 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.test!==undefined){st.tests[t.dataset.test]=t.value.trim();save();all()}});
 st.mid=1;st.zone='A';$('hab').value=st.hab;
 $('hab').oninput=e=>{st.hab=e.target.value;save();pacesTable();render()};
-planTable();all();
+planTable();all();whyShow();
+$('why').addEventListener('click',e=>{if(e.target.id==='whyed'){sel=0;render();const t=$('whyin');t.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>t.focus(),400)}});
+$('week').addEventListener('input',e=>{if(e.target.id==='whyin'){st.why=e.target.value;save();whyShow();const o=$('whyok');if(o)o.textContent=st.why.trim()?'✓ Enregistré, il est affiché en haut de ton appli.':''}});
 }
 </script>
 <script>
