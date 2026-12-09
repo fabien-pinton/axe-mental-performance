@@ -73,7 +73,8 @@
           { "@type": "Offer", "name": "Protocole complet, mental et physique", "description": "Préparation mentale et physique du sportif à partir de 12 ans, tous sports. Sur mesure selon l'âge, le sport, le niveau et le diagnostic d'entrée. Mensuel, sans engagement, résiliable à tout moment.", "price": "89", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/rejoindre.html#complet" },
           { "@type": "Offer", "name": "Protocole mental seul", "description": "Préparation mentale seule, à partir de 12 ans, pour un sportif dont la préparation physique est déjà programmée et suivie par ailleurs. Mensuel, sans engagement.", "price": "49", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/rejoindre.html#mental" },
           { "@type": "Offer", "name": "Protocole parents, 4 semaines", "description": "Accompagnement du parent d'un enfant sportif de 6 à 12 ans. Quatre semaines, quatre comportements, un bilan chiffré. Paiement unique.", "price": "120", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/rejoindre.html#parents" },
-          { "@type": "Offer", "name": "Protocole Flash, la gourde", "description": "Une gourde de sport avec un QR code : le sportif scanne quand ça bloque et repart avec une ou deux actions chronométrées, adaptées à son sport, son âge et son niveau. Paiement unique, accès à vie.", "price": "29", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/blocage-flash-clair.html" }
+          { "@type": "Offer", "name": "Protocole Flash, la gourde", "description": "Une gourde de sport avec un QR code : le sportif scanne quand ça bloque et repart avec une ou deux actions chronométrées, adaptées à son sport, son âge et son niveau. Paiement unique, accès à vie.", "price": "29", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/blocage-flash-clair.html" },
+          { "@type": "Offer", "name": "AXE Compétition, le Protocole Flash guidé à la voix", "description": "Le sportif écrit ce qui le bloque et choisit le moment ; la voix de Fabien Pinton le guide sur deux actions chronométrées, dans ses écouteurs. Tous sports, version enfant avant 12 ans. Mensuel, sans engagement.", "price": "9.90", "priceCurrency": "EUR", "url": "https://fabien-pinton.fr/axe-competition.html" }
         ]
       }
     },
@@ -761,6 +762,17 @@ nav.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;just
 .flash-plus{display:block;text-align:center;margin-top:11px;font-size:13.5px;color:#A8852A;font-weight:600;text-decoration:none}
 .flash-plus:hover{text-decoration:underline}
 .flash-note{font-size:12.5px;color:rgba(26,22,18,.6);text-align:center;margin-top:9px;line-height:1.5}
+/* ---- AXE Compétition : la même carte que la gourde, en version audio ---- */
+.flash.audio{margin-top:16px;border-left-color:#A8852A}
+.audio-tuile{background:radial-gradient(circle at 50% 42%,#2A2318,#0B0A09 72%);border-radius:8px;aspect-ratio:388/466;max-width:190px;width:100%;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative;overflow:hidden}
+@media(max-width:600px){.audio-tuile{max-width:170px}}
+.audio-tuile .rond{width:96px;height:96px;border-radius:50%;border:1.5px solid rgba(220,169,77,.55);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 14px rgba(220,169,77,.07),0 0 0 30px rgba(220,169,77,.04)}
+.audio-tuile .ondes{display:flex;align-items:center;gap:3px;height:26px}
+.audio-tuile .ondes i{width:3px;border-radius:2px;background:#DCA94D}
+.audio-tuile .mot{font-family:'Bebas Neue',Impact,sans-serif;font-size:15px;letter-spacing:.18em;color:#DCA94D}
+
   </style>
   <div class="reveal" style="margin-top:30px">
     <span class="sec-tag">À CÔTÉ DES TROIS ACCÈS</span>
@@ -780,6 +792,26 @@ nav.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;just
         <a class="flash-btn" data-sans-parrain href="https://buy.stripe.com/8x228qeOo76K4P33pk8IU0r">Je prends la gourde · 29 €</a>
         <a class="flash-plus" href="blocage-flash-clair.html">Voir comment ça marche →</a>
         <div class="flash-note">Code d'activation par email dès la commande. Livraison sous 21 jours, 14 jours pour changer d'avis.</div>
+      </div>
+    </div>
+
+    <div class="flash audio" id="competition">
+      <div class="flash-photo" style="border:none;padding:0;background:none"><div class="audio-tuile" role="img" aria-label="AXE Compétition : un casque audio doré sur fond noir">
+        <div class="rond"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#DCA94D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.2" height="6.5" rx="1.6"/><rect x="16.8" y="14" width="4.2" height="6.5" rx="1.6"/></svg></div>
+        <div class="ondes"><i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:20px"></i><i style="height:24px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:7px"></i><i style="height:13px"></i></div><div class="mot">LA VOIX DE FABIEN</div></div></div>
+      <div>
+        <div class="flash-rang">L'audio · Tous sports · Dès 8 ans</div>
+        <div class="flash-nom">AXE COMPÉTITION</div>
+        <p class="flash-pour">Le Protocole Flash, guidé à la voix. Quand ça monte, on ne lit plus : il met ses écouteurs, ferme les yeux, et ma voix le guide. Déjà au protocole complet ou mental&nbsp;? C'est inclus, avec son code habituel.</p>
+        <div class="flash-prix"><span class="flash-montant">9,90 €</span><span class="flash-unite">par mois · sans engagement</span></div>
+        <ul>
+          <li>Il écrit ce qui bloque, il choisit le moment, et ma voix le guide sur deux actions, deux minutes environ.</li>
+          <li>Je tiens le chrono pour lui : la respiration, les secondes, la fin. Il n'a rien à lire.</li>
+          <li>Vingt blocages, six moments, et une version réenregistrée pour les moins de 12 ans.</li>
+        </ul>
+        <a class="flash-btn" data-sans-parrain href="https://buy.stripe.com/28E28qbCc9eSbdr3pk8IU0s">Je commence · 9,90 €/mois</a>
+        <a class="flash-plus" href="axe-competition.html#ecoute">Écouter un extrait →</a>
+        <div class="flash-note">Code d'accès par email dans les minutes qui suivent. Sans engagement, résiliable à tout moment.</div>
       </div>
     </div>
     </div>
