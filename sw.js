@@ -16,15 +16,21 @@
 
    Les pages passent par le réseau d'abord : une mise à jour arrive dès l'ouverture
    suivante. Pour forcer aussi le rafraîchissement des scripts et des images, changer
-   le numéro de CACHE ci-dessous (v8 depuis le 3 décembre 2026 : activation possible avec une carte achetée en magasin, sport et âge obligatoires, e-mail facultatif. v7 depuis le 1er décembre 2026 : bilan des 3 mois en deux étapes. v6 : le Flash ne s'installe
+   le numéro de CACHE ci-dessous (v10 depuis le 9 décembre 2026 : AXE Compétition parle avec la voix de Fabien, audios gardés à part. v9 depuis le 3 décembre 2026 : ajout du prototype « compétition », la page à installer qui dicte les actions à voix haute. v8 depuis le 3 décembre 2026 : activation possible avec une carte achetée en magasin, sport et âge obligatoires, e-mail facultatif. v7 depuis le 1er décembre 2026 : bilan des 3 mois en deux étapes. v6 : le Flash ne s'installe
    plus en icône, on y entre uniquement en scannant l'étiquette de la gourde).
    ===================================================================================== */
-var CACHE = 'axe-flash-v8';
+var CACHE = 'axe-flash-v10';
+/* Les audios d'AXE Compétition ont leur propre cache : il survit aux changements de version
+   de la page (95 fichiers, on ne les retélécharge pas à chaque mise à jour). */
+var CACHE_VOIX = 'axe-voix-v1';
 
 var FICHIERS = [
   '/flash.html',
   '/flash.js',
   '/F/',
+  '/competition.html',
+  '/manifest-competition.webmanifest',
+  '/axe-192.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
@@ -43,7 +49,7 @@ self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(noms){
       return Promise.all(noms.map(function(n){
-        if(n === CACHE) return null;
+        if(n === CACHE || n === CACHE_VOIX) return null;
         miseAJour = true;
         return caches.delete(n);
       }));
@@ -88,6 +94,23 @@ self.addEventListener('fetch', function(e){
         if(/^\/f\/?$/i.test(u.pathname)) return caches.match('/F/');
         return caches.match(r, {ignoreSearch:true}).then(function(hit){
           return hit || caches.match('/flash.html');
+        });
+      })
+    );
+    return;
+  }
+
+  /* LES AUDIOS D'AXE COMPÉTITION : la copie gardée, sans retélécharger derrière.
+     Un enregistrement ne change pas ; s'il devait changer, il changerait de nom. */
+  if(u.pathname.indexOf('/voix/') === 0){
+    e.respondWith(
+      caches.open(CACHE_VOIX).then(function(c){
+        return c.match(r).then(function(hit){
+          if(hit) return hit;
+          return fetch(r).then(function(rep){
+            if(rep && rep.status === 200) c.put(r, rep.clone());
+            return rep;
+          });
         });
       })
     );
