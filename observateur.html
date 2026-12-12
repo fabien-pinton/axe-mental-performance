@@ -1943,17 +1943,23 @@ function afficherRiders(riders){
         </div>`;
       };
 
+      /* Un mois terminé ET validé (son bilan sportif est arrivé) part dans l'historique,
+         replié : la fiche ne montre plus que le mois en cours. Seul le mois qui vient de
+         finir reste visible tant que son bilan n'est pas là, puisque c'est lui qui sert
+         à monter le mois suivant. */
       const dernierClos = moisCourant - 1;
-      closBlock += `<div class="rc-sub">Mois ${dernierClos} · terminé</div>`;
-      closBlock += ligneMoisClos(dernierClos, true);
-
-      if(moisCourant > 2){
-        const combien = moisCourant - 2;
+      const enAttente = !rapportDuMois(dernierClos);
+      if(enAttente){
+        closBlock += `<div class="rc-sub">Mois ${dernierClos} · terminé, bilan attendu</div>`;
+        closBlock += ligneMoisClos(dernierClos, true);
+      }
+      const dansHisto = enAttente ? dernierClos - 1 : dernierClos;
+      if(dansHisto >= 1){
         const idH = 'hist-' + idx;
         closBlock += `<div class="rc-sub repliable" onclick="basculerMois('${idH}')">`
-          + `Historique · ${combien} mois de plus</div>`
+          + `Historique · ${dansHisto} mois</div>`
           + `<div class="mc-det" id="${idH}">`;
-        for(let m = 1; m <= combien; m++) closBlock += ligneMoisClos(m, false);
+        for(let m = dansHisto; m >= 1; m--) closBlock += ligneMoisClos(m, false);
         closBlock += `</div>`;
       }
     }
@@ -2067,7 +2073,6 @@ function afficherRiders(riders){
         ? `<div class="rc-line"><span>Programme</span><span>Saison datée${(sr.robin.resume)?` · semaine ${sr.robin.resume.sem} / ${sr.robin.resume.nbSem}`:''}</span></div>`
         : `<div class="rc-line"><span>Mois en cours</span><span>${r.mois_en_cours||'?'}</span></div>${bilanLigne}`}
       <div class="rc-line"><span>Formule</span><span>${r.formule||'?'}</span></div>
-      ${estPartenaire?`<div class="rc-line"><span>Statut</span><span class="tag-part">Partenaire éligible</span></div>`:''}
       ${r.parraine_par?`<div class="rc-line"><span>Venu grâce à</span><span>${echapperAttr(nomDuParrain(r.parraine_par) || r.parraine_par)}</span></div>`:''}
       <div class="rc-line"><span>Fin d'accès</span><span>${r.date_fin_acces||'?'}</span></div>
       ${boutonStripe(r)}
@@ -2479,7 +2484,6 @@ function majSignaux(d){
     return;
   }
   if(!d.aBilan)       sig.push({t:'Bilan sportif manquant', c:'attente'});
-  if(!d.aBilanParent) sig.push({t:'Bilan parent manquant', c:'attente'});
   if(!d.moisConnu)    sig.push({t:'Mois non renseigné', c:'urgent'});
   if(!sig.length)     sig.push({t:'À jour', c:'calme'});
   d.sig = sig;

@@ -48,3 +48,10 @@
 # Une seule page de vente du Protocole Flash (30 novembre 2026)
 /blocage-flash.html                                /blocage-flash-clair.html  301!
 /blocage-flash                                     /blocage-flash-clair.html  301!
+
+# AXE Compétition (9 décembre 2026) : les 95 enregistrements sont à la racine du site.
+# L'application, son service worker et la page de vente les demandent dans /voix/ :
+# cette réécriture (200, pas une redirection) sert /voix/B01.mp3 à partir de /B01.mp3,
+# sans changer l'adresse. Si un jour le dossier voix est uploadé, ses fichiers passent
+# devant cette règle, et rien ne casse.
+/voix/*                                            /:splat  200
