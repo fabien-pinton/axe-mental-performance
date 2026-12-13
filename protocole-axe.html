@@ -3614,6 +3614,34 @@ const PROFILS_SPECIFIQUES = {
   // durcit : bloc start plus long, un troisième mouvement de start (côte ou vélo), une
   // répétition de plus sur le reste. Les récupérations, elles, ne raccourcissent pas.
   'lenzo21v': { objectif:'start', hiver:{ fin:'2027-02-28' } },
+  // Alexandre, 13 ans, tennis de table, départemental, pas de salle. Le coach l'a vu jouer
+  // le 12 décembre 2026 : deux constats. 1) Un gros manque de mobilité dans les jambes : il
+  // descend mal, pivote mal, et ses déplacements en souffrent. On ouvre donc CHAQUE séance par
+  // un bloc mobilité (chevilles, hanches, adducteurs, ischios), avant même le premier pas.
+  // 2) Un manque de régularité mentale : le moindre coup raté ou point perdu lui fait perdre
+  // ses moyens. Son diagnostic disait l'inverse (« passer à autre chose après une erreur »
+  // en point fort) : l'observation du coach en vrai match passe devant le questionnaire.
+  // Le travail mental est donc fixé sur la gestion de l'erreur, avec un exercice taillé pour
+  // le tennis de table : le reset entre deux points. Démarrage le 1er janvier 2027.
+  'axe-1e4ba': {
+    mobilite: true,
+    mental: {
+      cle: 'rumination',
+      title: 'Le reset entre deux points',
+      niveaux: [
+        {lvl:'Niveau 1 · Repérer', desc:"À l'entraînement, après chaque point perdu ou coup raté, tu fais ton reset avant de rejouer : tu te retournes dos à la table, une longue expiration par la bouche, puis ton geste (essuyer ta main sur la table, ou toucher le bord). Ensuite seulement, tu reviens à ta place. Après la séance, tu notes en une phrase le moment où tu as le plus perdu tes moyens, et ce que tu as fait juste après."},
+        {lvl:'Niveau 2 · Exposer', desc:"Ton reset doit tenir sous pression. En match d'entraînement, commence certains sets à 7-9 contre toi : chaque point perdu déclenche ton reset complet, sans exception. Après la séance, tu notes combien de fois tu as joué le point suivant « propre », juste après une faute."},
+        {lvl:'Niveau 3 · Ancrer', desc:"En compétition, ton reset tient en 5 secondes, entre chaque point, gagné ou perdu : dos à la table, souffle, geste, ton mot dans ta tête. Un seul point compte : le prochain. Tu notes après chaque match si un point raté t'a suivi sur les suivants."}
+      ],
+      explication: {
+        nom: 'Garder la tête après un point perdu',
+        quoi: "Quand un coup rate ou qu'un point est perdu, tu perds tes moyens : le point suivant se joue encore avec la colère ou la déception du précédent, et les fautes s'enchaînent.",
+        pourquoi: "Entre deux points, il y a quelques secondes. C'est assez pour couper la boucle, à condition d'avoir un geste tout prêt, toujours le même. Répété des centaines de fois à l'entraînement, ce reset devient un réflexe qui ramène ta tête sur le point suivant.",
+        objectif: "Au bout de 3 mois, après un point perdu, ton reset part tout seul et le point suivant se joue comme un premier point.",
+        source: "C'est ce que ton coach a vu en te regardant jouer : après un coup raté, le point suivant s'en ressent. C'est la priorité de tes trois prochains mois."
+      }
+    }
+  },
 };
 function profilSpecifique(){
   return PROFILS_SPECIFIQUES[(axeCode||'').toLowerCase()] || {};
@@ -3871,6 +3899,29 @@ function rotationPongiste(bande, gym, allege, barre){
   return liste;
 }
 
+/* ---- LE BLOC MOBILITÉ (profil posé par le coach) ----
+   Placé tout en ouverture de séance, avant le premier pas : des jambes qui descendent et
+   pivotent mieux, c'est un placement plus rapide et des genoux protégés. Deux familles de
+   mouvements qui alternent d'une séance à l'autre, quatre mouvements à chaque fois, sans
+   matériel. Le volume monte d'une série en milieu de mois et redescend la dernière semaine. */
+function blocMobilite(indexSeance, relache){
+  const A = [
+    {n:"Genou au mur (chevilles)", d:"× 10 par jambe · lent", c:"Face à un mur, un pied à une main de distance. Tu avances le genou pour toucher le mur sans décoller le talon, puis tu reviens. Quand c'est facile, recule le pied d'un centimètre. Des chevilles souples, c'est une position basse qui tient."},
+    {n:"Fente latérale lente", d:"× 6 par côté · descente en 3 s", c:"Pieds très écartés, tu descends sur une jambe en gardant l'autre tendue, pied à plat. Tu restes 2 secondes en bas, puis tu remontes. C'est le mouvement de ton déplacement latéral, en plus lent et plus bas."},
+    {n:"90/90 des hanches", d:"× 8 passages · buste droit", c:"Assis au sol, les deux jambes pliées à angle droit, l'une devant toi, l'autre sur le côté. Tu bascules les deux genoux de l'autre côté sans t'aider des mains. Ce sont tes hanches qui pivotent quand tu passes du coup droit au revers."},
+    {n:"Squat profond tenu", d:"× 30 s · talons au sol", c:"Pieds largeur d'épaules, tu descends le plus bas possible, talons au sol, coudes qui écartent les genoux. Tu respires calmement en bas. Si les talons décollent, glisse un livre dessous au début."}
+  ];
+  const B = [
+    {n:"Fente avant avec rotation", d:"× 5 par côté · tenir 3 s en bas", c:"Grande fente avant, la main opposée au sol à côté du pied avant. Tu ouvres l'autre bras vers le plafond en tournant le buste, tu tiens 3 secondes, puis tu changes de côté. Hanches, ischios et rotation en un seul geste."},
+    {n:"Ischios sur une marche", d:"× 30 s par jambe · dos plat", c:"Un talon posé sur une marche, jambe tendue. Tu descends le buste vers l'avant en gardant le dos bien plat, jusqu'à sentir l'arrière de la cuisse s'étirer. Tu respires, tu ne forces pas."},
+    {n:"Fente latérale lente", d:"× 6 par côté · descente en 3 s", c:"Pieds très écartés, tu descends sur une jambe en gardant l'autre tendue, pied à plat. Tu restes 2 secondes en bas, puis tu remontes. C'est le mouvement de ton déplacement latéral, en plus lent et plus bas."},
+    {n:"Pas chassés en position basse", d:"× 20 s · aller-retour", c:"En position d'attente, genoux bien pliés, buste penché. Tu fais des pas chassés sur 3 mètres, aller et retour, sans jamais remonter. Si tes jambes chauffent, c'est que tu es enfin assez bas."}
+  ];
+  const liste = ((indexSeance + state.week) % 2 === 0) ? A : B;
+  const series = relache ? 2 : (state.week >= 2 ? 3 : 2);
+  return liste.map(m => ({n:'Mobilité · ' + m.n, d: series + ' ' + m.d + ' · repos 20 s', c:m.c}));
+}
+
 /* Les deux mouvements de la séance. L'index de séance et la semaine font tourner les
    variantes : il ne voit jamais quatre fois le même saut dans le mois, mais il retrouve
    toujours les deux mêmes familles, dans le même ordre. */
@@ -3972,6 +4023,11 @@ function motStart(){
       + 'explosivité, puissance, vitesse. Les séances de force et de gainage reviennent moins '
       + 'souvent, elles ne disparaissent pas : sans elles il n\'y aurait rien sur quoi pousser.'
     : '';
+  const mob = profilSpecifique().mobilite
+    ? ' Et juste avant lui, ton coach a ajouté un <b>bloc mobilité</b> : chevilles, hanches, '
+      + 'adducteurs, arrière des cuisses. Des jambes qui descendent et pivotent mieux, c\'est un placement '
+      + 'plus rapide sur chaque balle. Ces 10 minutes ne se sautent pas.'
+    : '';
   const hiv = hiverActif()
     ? '</p><p class="phys-weight-note"><b>Période d\'hiver : on durcit.</b> Plus de compétition avant la reprise, '
       + 'c\'est le moment de construire. Ton bloc start passe à plus de séries, un troisième mouvement '
@@ -3980,7 +4036,7 @@ function motStart(){
       + 'Ce sont elles qui te permettent de mettre le maximum dans chaque départ, et c\'est ça qui '
       + 'fait monter les watts. Une répétition lente ne compte pas : tu arrêtes la série.'
     : '';
-  return '<p class="phys-weight-note">' + base + fin + obj + hiv + '</p>';
+  return '<p class="phys-weight-note">' + base + fin + obj + mob + hiv + '</p>';
 }
 
 /* Le cran sur le RESTE de la séance. Volontairement modeste, et jamais empilé :
@@ -4054,6 +4110,10 @@ function cleBlocageDuBilan(){
   return (cle && mentalPools && mentalPools[cle]) ? cle : null;
 }
 function blocageKey(){
+  /* Une décision du coach, posée après l'avoir vu en vrai, passe devant tout le reste :
+     le bilan est une impression du sportif, le diagnostic un questionnaire du premier jour. */
+  const coach = profilSpecifique().mental;
+  if(coach && coach.cle && mentalPools && mentalPools[coach.cle]) return coach.cle;
   // priorité au dernier bilan ; à défaut, le blocage dominant des 12 questions du diagnostic
   const duBilan = cleBlocageDuBilan();
   if(duBilan) return duBilan;
@@ -4063,7 +4123,8 @@ function blocageKey(){
 function pickMental(){
   // le niveau (1 à 3) est calé sur le mois en cours, pas sur un compteur en mémoire :
   // un rider qui se reconnecte retrouve toujours le bon niveau, même sur un autre appareil
-  const pool=mentalPools[blocageKey()];
+  const coach = profilSpecifique().mental;
+  const pool = (coach && coach.niveaux) ? {title:coach.title, niveaux:coach.niveaux} : mentalPools[blocageKey()];
   const niv=Math.min(state.month-1, pool.niveaux.length-1);
   const n=pool.niveaux[niv];
   return {title:pool.title, lvl:n.lvl, desc:n.desc, cle:blocageKey()};
@@ -4087,7 +4148,9 @@ function cleForceMentale(){
 function blocsMentalClair(){
   if(!window.AxeClair) return '';
   const l=L(), tier=ageTier(state.age), cle=blocageKey(), fort=cleForceMentale();
-  const e=AxeClair.explication(cle, l, tier);
+  const coachM = profilSpecifique().mental;
+  const e = (coachM && coachM.explication) ? coachM.explication : AxeClair.explication(cle, l, tier);
+  const titreEx = (coachM && coachM.title) ? coachM.title : AxeClair.titre(cle, l);
   const viaBilan = !!cleBlocageDuBilan();
   let h='<div class="str-card m clair" style="grid-column:1 / -1">'
     + '<div class="sc-axis">Ce que ton diagnostic a montré</div>';
@@ -4096,9 +4159,9 @@ function blocsMentalClair(){
   }
   h+='<div class="cl-bloc"><span class="pill faible">Ce qu\'on travaille</span>'
     + '<h4>'+e.nom+'</h4><p>'+e.quoi+'</p>'
-    + '<p><b>Ce qu\'on fait · </b>'+AxeClair.titre(cle, l)+', un exercice qui avance chaque semaine. '+e.pourquoi+'</p>'
+    + '<p><b>Ce qu\'on fait · </b>'+titreEx+', un exercice qui avance chaque semaine. '+e.pourquoi+'</p>'
     + '<p><b>Dans 3 mois · </b>'+e.objectif.replace(/^Au bout de 3 mois, /,'')+'</p>'
-    + '<p class="cl-src">'+(viaBilan ? 'C\'est ton dernier bilan du mois qui a montré que c\'est là que ça coince en ce moment.'
+    + '<p class="cl-src">'+((coachM && coachM.explication && coachM.explication.source) ? coachM.explication.source : viaBilan ? 'C\'est ton dernier bilan du mois qui a montré que c\'est là que ça coince en ce moment.'
                                      : 'C\'est ce qui ressort le plus nettement de tes réponses au diagnostic.')+'</p></div>'
     + '</div>';
   const lignes = AxeClair.sensoriel(analyseSensoriel(), l, tier);
@@ -5450,6 +5513,12 @@ function renderWeek(started){
       p.desc = 'Ton ' + nomBlocStart().nom + ', puis ' + lowerFirst(p.desc);
       if(p.dur) p.dur = p.dur.replace(/(\d+)\s*min/, (m, n) => (+n + (isRelache ? 8 : 12) + (hiverActif() ? 15 : 0)) + ' min');
     }
+    // profil spécifique : bloc mobilité tout en ouverture, avant le premier pas
+    if(profilSpecifique().mobilite && p.moves){
+      p.moves = blocMobilite(i, isRelache).concat(p.moves);
+      p.desc = 'Ton bloc mobilité, puis ' + lowerFirst(p.desc);
+      if(p.dur) p.dur = p.dur.replace(/(\d+)\s*min/, (m,n)=>(+n + 10)+' min');
+    }
     // profil spécifique : bloc barre de traction ajouté à la séance (volume déjà calibré,
     // il ne repasse donc pas par les ajustements de séries ci-dessus)
     if(profilSpecifique().barreTraction && p.moves){
@@ -5587,7 +5656,8 @@ const OEIL_SVG = '<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="curre
    Replié par défaut pour ne pas noyer la carte, ouvert d'un geste. */
 function expliqueExercice(cle){
   if(!window.AxeClair || !cle) return '';
-  const e = AxeClair.explication(cle, L(), ageTier(state.age));
+  const coachM = profilSpecifique().mental;
+  const e = (coachM && coachM.explication && coachM.cle === cle) ? coachM.explication : AxeClair.explication(cle, L(), ageTier(state.age));
   return '<details class="ex-clair"><summary>Pourquoi cet exercice ?</summary>'
     + '<p><b>Ce qu\'on travaille · </b>' + e.nom + '. ' + e.quoi + '</p>'
     + '<p><b>Pourquoi ça marche · </b>' + e.pourquoi + '</p>'
