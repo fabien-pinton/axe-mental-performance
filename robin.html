@@ -356,10 +356,15 @@ function prochainMajeur(d){
 
 /* Les coupures voulues : deux semaines sans rien à Noël, puis quatre semaines d'été où
    la salle ferme et où tout se fait au poids du corps. */
+/* Noël 2026 (décision de Fabien, 17 décembre) : la coupure reste une coupure, plus de
+   club ni de salle, mais deux petites séances de renforcement à la maison par semaine,
+   le mardi et le samedi, pour garder le gainage, le haut du corps et le ressort sans se
+   fatiguer. Rien le 25 ni le 1er. Reprise normale du planning le mardi 5 janvier. */
 const COUPURE = {de:'2026-12-19', a:'2027-01-04',
-  txt:"Coupure. Dernière séance le vendredi 18 décembre, reprise le mardi 5 janvier. "
-    + "Tu ne perds rien en deux semaines — et tu reviens avec l'envie, ce qui vaut plus que deux séances de plus.",
-  court:"Coupure. Reprise le mardi 5 janvier."};
+  txt:"Coupure de Noël. Plus de club ni de salle jusqu'au mardi 5 janvier. Tu fais seulement deux "
+    + "petites séances de renfo à la maison par semaine, le mardi et le samedi, 25 minutes, quand tu veux. "
+    + "Le reste du temps, tu profites : tu reviendras avec l'envie, et ça vaut plus que deux séances de salle.",
+  court:"Repos. Renfo maison le mardi et le samedi, reprise du club le mardi 5 janvier."};
 function dansCoupure(d){ return d >= COUPURE.de && d <= COUPURE.a; }
 
 /* =====================================================================================
@@ -594,7 +599,24 @@ const BLOCS = {
        {k:'cmj',      s:4, r:'5 sauts',      repos:90},
        {k:'pistol',   s:3, r:'8 par jambe',  repos:90},
        {k:'fentesaut',s:3, r:'8 par jambe',  repos:75},
-       {k:'lat',      s:3, r:'40 s par côté',repos:45}]}}
+       {k:'lat',      s:3, r:'40 s par côté',repos:45}]}},
+
+7:{nom:'Renfo maison', couleur:'#7A6A4A', libre:true,
+   but:"Deux semaines de coupure à Noël. On ne cherche pas à progresser : on garde le gainage, le haut du corps et le ressort des jambes, sans se fatiguer. Vingt-cinq minutes à la maison, avec ta barre de traction, deux fois par semaine. C'est tout.",
+   a:{titre:'Renfo maison · haut du corps et gainage', ech:6, calme:4, libre:true,
+     sous:"Le mardi. Juste de quoi garder : tu t'arrêtes toujours avec une ou deux répétitions en réserve.",
+     exos:[
+       {k:'traction',s:3, r:'ton max propre moins 2 répétitions', repos:120},
+       {k:'pompe',   s:2, r:'10 répétitions',           repos:75},
+       {k:'planche', s:2, r:'40 secondes',              repos:45},
+       {k:'lat',     s:2, r:'30 s par côté',            repos:45}]},
+   b:{titre:'Renfo maison · jambes et ressort', ech:6, calme:4, libre:true,
+     sous:"Le samedi. Des sauts vifs et peu nombreux, du travail jambe par jambe, et du gainage.",
+     exos:[
+       {k:'cmj',      s:3, r:'4 sauts',      repos:90},
+       {k:'pistol',   s:2, r:'6 par jambe',  repos:90},
+       {k:'fentesaut',s:2, r:'6 par jambe',  repos:75},
+       {k:'planche',  s:2, r:'40 secondes',  repos:45}]}}
 };
 
 /* =====================================================================================
@@ -613,8 +635,8 @@ const SEMAINES = [
 {n:5,  bl:2, mode:'plein',   calib:true, test:true, focus:"Les cinq premiers mètres, rien d'autre. Tu pars, tu comptes cinq mètres, tu te relèves. Quinze fois."},
 {n:6,  bl:2, mode:'plein',   focus:"Les départs côte à côte. Quelqu'un à côté de toi change tout : tu dois garder ta ligne et ton rythme, pas le sien."},
 {n:7,  bl:2, mode:'plein',   focus:"Dernière semaine avant la coupure. Tu finis propre : le vendredi 18 est ta dernière séance de l'année."},
-{n:8,  bl:2, mode:'coupure', focus:"Coupure de Noël."},
-{n:9,  bl:2, mode:'coupure', focus:"Coupure de Noël."},
+{n:8,  bl:7, mode:'coupure', maison:['mardi','samedi'], focus:"Coupure de Noël. Pas de vélo, pas de salle : deux petites séances à la maison, mardi 22 et samedi 26. Le 24 et le 25, rien."},
+{n:9,  bl:7, mode:'coupure', maison:['mardi','samedi'], focus:"Coupure du Nouvel An. Deux petites séances à la maison, mardi 29 et samedi 2. Le 31 et le 1er, rien. Lundi 4, repos : tu reprends le club mardi 5."},
 {n:10, bl:2, mode:'allege',  focus:"Reprise le mardi 5. Tu reprends à charges réduites : ton corps a deux semaines de retard, pas toi. Ne cherche pas à rattraper."},
 {n:11, bl:2, mode:'plein',   calib:true, test:true, focus:"Tu refais exactement les repères de la semaine 1, pour voir ce qui a bougé pendant l'automne."},
 {n:12, bl:2, mode:'plein', inv:true, off:['vendredi'], focus:"Semaine de Tours. La séance lourde passe au mardi, parce que tu pars vendredi. L'indoor, c'est de l'entraînement : tu y vas pour les départs, pas pour le résultat."},
@@ -689,7 +711,9 @@ function vendrediDe(d){            // le vendredi de la semaine où tombe ce jou
    choix du vendredi connu. Calculé au rendu, et pas une fois pour toutes : le samedi
    dépend d'une décision qui n'existe pas encore au chargement de la page. */
 function seancesDuJour(sem, jour, d){
-  if(sem.mode === 'coupure') return [];
+  /* Les jours de coupure n'ont rien, sauf les séances maison prévues (Noël 2026) : même un
+     samedi 19 qui suivrait un vendredi « vélo » reste vide, la dernière séance est le 18. */
+  if(sem.mode === 'coupure' || dansCoupure(d)) return (sem.maison && sem.maison.indexOf(jour) > -1) ? ['salle'] : [];
   if(sem.off && sem.off.indexOf(jour) > -1) return [];
   let s = (GRILLE[jour] || []).slice();
 
@@ -711,6 +735,7 @@ function seancesDuJour(sem, jour, d){
    le vendredi et le samedi portent toujours la séance lourde. */
 function gabarit(sem, jour){
   const bl = BLOCS[sem.mode === 'leger' ? 5 : sem.bl];
+  if(sem.maison) return (jour === 'mardi') ? bl.a : bl.b;
   return (jour === 'mercredi') ? bl.a : bl.b;
 }
 function blocDe(sem){ return BLOCS[sem.mode === 'leger' ? 5 : sem.bl]; }
@@ -901,7 +926,7 @@ function rendreEntete(){
       '<span class="bl-pt" style="background:'+bl.couleur+'"></span>'
     + '<b>' + (sem.mode==='coupure' ? 'Coupure' : bl.nom) + '</b>'
     + '<span class="bl-q">'
-      + (sem.mode==='coupure' ? 'Pas de séance jusqu\'au 5 janvier'
+      + (sem.mode==='coupure' ? (sem.maison ? 'Renfo maison mardi et samedi · reprise du club le 5 janvier' : 'Pas de séance jusqu\'au 5 janvier')
         : sem.mode==='leger'  ? 'Semaine d\'affûtage · on allège pour arriver frais'
         : sem.mode==='allege' ? 'Semaine allégée · une série de moins partout'
         : 'Semaine ' + sem.n + ' sur ' + NB_SEM)
@@ -926,7 +951,7 @@ function rendreSemaine(){
   let h = '<div class="bloc" style="border-color:'+bl.couleur+'">'
         + '<b>Bloc '+(sem.mode==='leger'?5:sem.bl)+' · '+bl.nom+etiq+'</b>'
         + '<p>'+bl.but+'</p>'
-        + '<div class="focus"><b>Au club cette semaine :</b> '+sem.focus+'</div></div>';
+        + '<div class="focus"><b>'+(sem.maison ? 'Cette semaine :' : 'Au club cette semaine :')+'</b> '+sem.focus+'</div></div>';
 
   if(sem.test) h += carteTest(sem.n);
 
@@ -1048,7 +1073,7 @@ function carteJour(j, a, sem, bl){
   else if(retard)  puces += '<span class="puce retard">À valider</span>';
   else if(estDemain && (n>0 || enAttente)) puces += '<span class="puce demain">Demain · déjà ouverte</span>';
   else if(ferme && !enAttente) puces += '<span class="puce ferme">S\'ouvre le '+s2d(j.d).getDate()+'</span>';
-  if(n>0 && !ferme && j.seances.indexOf('salle')>-1 && j.jour!=='mercredi')
+  if(n>0 && !ferme && !sem.maison && j.seances.indexOf('salle')>-1 && j.jour!=='mercredi')
     puces += '<span class="puce cle">Séance clé</span>';
   if(enAttente) puces += '<span class="puce choix">À toi de choisir</span>';
 
@@ -1077,11 +1102,14 @@ function carteJour(j, a, sem, bl){
     return h;
   }
   /* Coupure voulue. */
-  if(j.coupure){
+  if(j.coupure && !n){
     /* Le texte complet le premier jour de la coupure et à chaque début de semaine ;
        ailleurs, la date de reprise suffit — mais elle est toujours là. */
-    const premier = (j.d === COUPURE.de) || (j.jour === 'lundi');
-    h += '<div class="j-repos">'+(premier ? COUPURE.txt : COUPURE.court)+'</div></article>';
+    const premier = (j.d === COUPURE.de) || (j.jour === 'lundi' && j.d !== COUPURE.a);
+    const txt = (j.d === COUPURE.a)
+      ? "Dernier jour de coupure. Demain, mardi 5 janvier, tu reprends le club : le planning repart normalement."
+      : (premier ? COUPURE.txt : COUPURE.court);
+    h += '<div class="j-repos">'+txt+'</div></article>';
     return h;
   }
   if(enAttente){
@@ -1107,6 +1135,7 @@ function carteJour(j, a, sem, bl){
     h += '<div class="j-repos">'
       + (enAttente ? 'Vélo au club <b>ou</b> salle, 19h30 – 21h00. Tu choisiras le jour même.'
         : j.seances.map(function(t){
+            if(sem.maison) return 'Renfo à la maison · \u2248 ' + duree(planSeance(gabarit(sem, j.jour), false, j.jour).fin) + ', quand tu veux';
             if(t === 'velo') return 'Vélo au club · ' + (HORAIRES.velo[j.jour] || '');
             const cr = HORAIRES.salle[j.jour] || HORAIRES.salle.vendredi;
             return 'Salle · ' + hAff(cr.debut);
@@ -1170,7 +1199,7 @@ function blocSalle(j, sem, bl){
   if(j.jour === 'mercredi' && !plan.libre) h += '<p class="regle">Tu roules à 18h. '
     + "C'est pour ça qu'il n'y a aucun travail de jambes ici : tout ce que tu prendrais "
     + 'maintenant, tu le perdrais ce soir sur tes départs.</p>';
-  if(j.jour === 'samedi') h += '<p class="regle">Tu as choisi de rouler hier soir : '
+  if(j.jour === 'samedi' && !sem.maison) h += '<p class="regle">Tu as choisi de rouler hier soir : '
     + 'la séance de salle est ici. Tu as tout le week-end derrière pour l\'encaisser.</p>';
 
   if(plan.depasse) h += '<p class="regle" style="border-color:var(--velo);color:var(--velo)">'
@@ -1216,7 +1245,7 @@ function blocSalle(j, sem, bl){
         : "Si à " + hAff(plan.limite - 600) + " tu n'as pas fini, tu sautes le dernier exercice "
           + "de la liste. Jamais le premier : c'est lui qui porte la séance.")
      + '</p>';
-  h += bouton(j.d, 'salle', fait, 'La séance de salle est faite');
+  h += bouton(j.d, 'salle', fait, sem.maison ? 'La séance maison est faite' : 'La séance de salle est faite');
   return h;
 }
 
