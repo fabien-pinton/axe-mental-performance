@@ -22,7 +22,7 @@
       "type": "image/png"
     },
     {
-      "src": "/axe-icone-parents-512.png",
+      "src": "/axe-icone-parents-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
